@@ -37,10 +37,14 @@
 - [x] Implement `TopDownCamera` (angled 3D top-down, smooth follow, look-ahead, zoom, region `AABB` bounds clamping)
 - [x] Verify Phase 1 via headless smoke tests (41/41 passing) and live Compatibility Renderer boot
 
-## Phase 2: Playable Village (Prototype Ready — Asset Swap Pending)
-- [x] Create modular village prop scenes (`village_house`, `village_shop`, `market_stall`, `village_tree`)
-- [x] Build playable `village.tscn` with roads, square, houses, shops, market, trees, surface metadata, `DayNightCycle`, boundaries, and interactables
+## Phase 2: Playable Village Environment (COMPLETE — Placeholder Assets; CC0 Asset Swap Pending)
+- [x] Create modular village prop scenes (`village_house`, `village_cottage`, `village_shop`, `town_hall`, `market_stall`, `village_tree`, `village_pine`, `lantern_post`, `village_bench`, `wooden_cart`)
+- [x] Build expanded playable `village.tscn`: 10 houses, 4 interactive shops, `TownHall`, 5-stall market plaza, dirt/cobble roads & footpaths, 24 trees, roofed `VillageWell`, `NoticeBoard`, `CrossroadsSign`, `TravelWaystone`
+- [x] Add `MultiMeshInstance3D` foliage scatter (`scripts/world/village_foliage.gd`) for grass, shrubs, wildflowers, and pebbles in 4 draw calls
+- [x] Place 12 named NPC placeholder `Marker3D` positions under `NPCSpawns` matching `research/NPC_DESIGN.md`
+- [x] Configure Compatibility Renderer lighting & atmosphere (`DayNightCycle` + emissive `LanternPost` streetlights + `1024` shadow map)
 - [x] Build HUD (location badge, inspected count, in-game clock, stamina bar, controls hint, context prompt, toast) and `PauseMenu` (Resume, Save, Load, Reset, Quit)
+- [x] Verify Phase 2 village environment via smoke tests (49/49 passing) and live Compatibility Renderer boot on Intel HD Graphics 4600
 - [~] Replace placeholder meshes/animations with Hermes CC0 packs (`Quaternius Universal Base Characters`, `UAL`, `Medieval Village MegaKit`) once downloaded into `assets/`
 - [ ] Bake `NavigationMesh` and `LightmapGI` for Village Center after final 3D models are imported
 

@@ -1,0 +1,84 @@
+[gd_scene load_steps=9 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_CartWood"]
+albedo_color = Color(0.43, 0.29, 0.17, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_Sack"]
+albedo_color = Color(0.76, 0.69, 0.54, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="Mat_Rim"]
+albedo_color = Color(0.24, 0.24, 0.25, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="Mesh_Bed"]
+size = Vector3(1.5, 0.55, 2.2)
+
+[sub_resource type="CylinderMesh" id="Mesh_Wheel"]
+top_radius = 0.42
+bottom_radius = 0.42
+height = 0.14
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="Mesh_Handle"]
+size = Vector3(0.12, 0.12, 0.9)
+
+[sub_resource type="SphereMesh" id="Mesh_Sack"]
+radius = 0.36
+height = 0.56
+radial_segments = 8
+rings = 5
+
+[sub_resource type="BoxShape3D" id="Shape_Cart"]
+size = Vector3(1.75, 1.2, 2.6)
+
+[node name="WoodenCart" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Shape_Cart")
+
+[node name="Bed" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Bed")
+surface_material_override/0 = SubResource("Mat_CartWood")
+
+[node name="WheelLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -0.85, 0.42, 0)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Wheel")
+surface_material_override/0 = SubResource("Mat_Rim")
+
+[node name="WheelRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0.85, 0.42, 0)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Wheel")
+surface_material_override/0 = SubResource("Mat_Rim")
+
+[node name="HandleLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.52, 1.45)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Handle")
+surface_material_override/0 = SubResource("Mat_CartWood")
+
+[node name="HandleRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.52, 1.45)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Handle")
+surface_material_override/0 = SubResource("Mat_CartWood")
+
+[node name="Sack1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.98, -0.2)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Sack")
+surface_material_override/0 = SubResource("Mat_Sack")
+
+[node name="Sack2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.96, 0.3)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Sack")
+surface_material_override/0 = SubResource("Mat_Sack")

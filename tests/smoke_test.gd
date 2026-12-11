@@ -177,6 +177,40 @@ func _run_tests() -> void:
 	if FileAccess.file_exists(TEMP_SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_SAVE_PATH))
 
+	# 10b. Phase 2 Village Environment assertions
+	var houses_node := village.get_node_or_null("Buildings/Houses")
+	var house_count := houses_node.get_child_count() if houses_node != null else 0
+	_assert(house_count >= 8 and house_count <= 12, "Village has 8-12 houses (count=%d)" % house_count)
+
+	var shops_node := village.get_node_or_null("Buildings/Shops")
+	_assert(shops_node != null and shops_node.get_child_count() >= 4, "Village has 4 shops")
+	_assert(village.get_node_or_null("Buildings/Civic/TownHall") != null, "Village has TownHall")
+
+	var market_node := village.get_node_or_null("Market")
+	var stall_count := 0
+	if market_node != null:
+		for child in market_node.get_children():
+			if child.name.begins_with("MarketStall"):
+				stall_count += 1
+	_assert(stall_count >= 5, "Village market has 5 stalls (count=%d)" % stall_count)
+
+	var trees_node := village.get_node_or_null("Trees")
+	_assert(trees_node != null and trees_node.get_child_count() >= 20, "Village has >=20 trees (count=%d)" % (trees_node.get_child_count() if trees_node else 0))
+
+	var foliage_node := village.get_node_or_null("FoliageMultiMesh")
+	var mm_count := 0
+	if foliage_node != null:
+		for child in foliage_node.get_children():
+			if child is MultiMeshInstance3D:
+				mm_count += 1
+	_assert(mm_count == 4, "FoliageMultiMesh renders 4 MultiMeshInstance3D batches (count=%d)" % mm_count)
+
+	var npc_spawns := village.get_node_or_null("NPCSpawns")
+	_assert(npc_spawns != null and npc_spawns.get_child_count() >= 10, "NPCSpawns has >=10 placeholder markers (count=%d)" % (npc_spawns.get_child_count() if npc_spawns else 0))
+
+	var interactables := _count_interactables(village)
+	_assert(interactables >= 8, "Village has >=8 interactive buildings/landmarks (count=%d)" % interactables)
+
 	# 11. Pause toggle test
 	GameState.set_paused(true)
 	_assert(get_tree().paused == true and GameState.is_paused == true, "GameState pauses SceneTree cleanly")
@@ -184,6 +218,13 @@ func _run_tests() -> void:
 	_assert(get_tree().paused == false and GameState.is_paused == false, "GameState resumes SceneTree cleanly")
 
 	_finish()
+
+
+func _count_interactables(node: Node) -> int:
+	var count := 1 if node is Interactable else 0
+	for child in node.get_children():
+		count += _count_interactables(child)
+	return count
 
 
 func _finish() -> void:

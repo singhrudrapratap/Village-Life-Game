@@ -1,5 +1,29 @@
 # Development Log — Village Life: Open World
 
+## 2026-12-11 (Update 4) — Phase 2: Complete Village Environment
+
+### Implemented Village Features
+- **New Modular Props (`scenes/world/props/`):**
+  - `village_cottage.tscn`: Alternate residential cottage variant with slate roof, warm plaster walls, and flower box.
+  - `town_hall.tscn`: Civic building with stone plinth, oak pillars, bell tower, clock face, and interactive entrance (`town_hall`).
+  - `village_pine.tscn`: Evergreen conifer variant (`visibility_range_end = 75.0`, trunk-only collision).
+  - `lantern_post.tscn`: Street lantern posts with zero-cost emissive glow (`visibility_range_end = 65.0`).
+  - `village_bench.tscn` & `wooden_cart.tscn`: Environmental details around the square, market, forge, and farmstead (`visibility_range_end = 55.0`).
+- **Expanded Playable Village (`scenes/world/village.tscn`):**
+  - **10 Houses** (`House01_NW`..`House10_Farmstead`) arranged along main roads and secondary neighborhood footpaths (`PathSWLane`, `PathSELane`, `PathTownHall`, `PathMarketPlaza`).
+  - **4 Interactive Shops** (`GeneralStore`, `TailorShop`, `BlacksmithForge`, `ApothecaryShop`) + **5-Stall Market Plaza** (`MarketStall1`..`MarketStall5` + `MarketInteract`).
+  - **Landmarks & Interactive Locations (10 total `Interactable`s):** Roofed `VillageWell`, `TownHall`, `NoticeBoard`, `CrossroadsSign`, `TravelWaystone`, 4 shops, and `MarketInteract`.
+  - **Trees & MultiMesh Foliage (`scripts/world/village_foliage.gd`):** 24 deciduous/pine trees plus 4 `MultiMeshInstance3D` scatter batches (`GrassTufts`, `ShrubClusters`, `Wildflowers`, `StonePebbles` — 350 instances in 4 draw calls, shadow casting off) avoiding roads/buildings.
+  - **NPC Placeholder Positions (`NPCSpawns`):** 12 named `Marker3D` spawn points with `npc_id` and `archetype` metadata ready for Phase 3 (`NPC_Mayor_Aldric`, `NPC_Clerk_Rowan`, `NPC_Captain_Varen`, `NPC_Guard_Mara`, `NPC_Grandma_Willow`, `NPC_Farmer_Torek`, `NPC_Pip`, `NPC_Lina`, `NPC_Merchant_Mara`, `NPC_Blacksmith_Bran`, `NPC_Apothecary_Elara`, `NPC_Tailor_Pieter`).
+  - **Lighting & Atmosphere:** Single `DirectionalLight3D` (`1024²` shadow map, `55m` distance) driven by `DayNightCycle` (24-minute cycle), `ProceduralSkyMaterial` + subtle horizon fog, and 6 emissive `LanternPost`s.
+
+### Verification & Test Results
+- `Godot_v4.6.2-stable_win64_console.exe --headless --path . --import --quit`: Passed (`exit 0`).
+- `Godot_v4.6.2-stable_win64_console.exe --headless --path . res://tests/smoke_test.tscn`: Passed **49/49** checks (`TEST_EXIT=0`), verifying all Phase 1 systems plus Phase 2 houses (10), shops (4), `TownHall`, market stalls (5), trees (24), `MultiMeshInstance3D` batches (4), `NPCSpawns` (12), and `Interactable`s (10).
+- `Godot_v4.6.2-stable_win64_console.exe --path . --quit-after 30`: Passed (`RENDER_EXIT=0`) on `Intel(R) HD Graphics 4600` (ANGLE OpenGL ES 3.0 Compatibility Renderer) with zero errors.
+
+---
+
 ## 2026-12-11 (Update 3) — Git Branch Sync (`origin/hermes-research` → `antigravity-dev`)
 
 ### Summary
