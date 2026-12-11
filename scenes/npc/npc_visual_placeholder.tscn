@@ -1,0 +1,160 @@
+[gd_scene load_steps=16 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Skin"]
+resource_local_to_scene = true
+albedo_color = Color(0.84, 0.67, 0.55, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Mat_Hair"]
+resource_local_to_scene = true
+albedo_color = Color(0.24, 0.16, 0.11, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_Shirt"]
+resource_local_to_scene = true
+albedo_color = Color(0.32, 0.42, 0.56, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="Mat_Trousers"]
+resource_local_to_scene = true
+albedo_color = Color(0.23, 0.22, 0.24, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_Boots"]
+albedo_color = Color(0.28, 0.18, 0.11, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_Hips"]
+size = Vector3(0.36, 0.18, 0.22)
+
+[sub_resource type="BoxMesh" id="Mesh_Torso"]
+size = Vector3(0.42, 0.48, 0.24)
+
+[sub_resource type="CapsuleMesh" id="Mesh_Head"]
+radius = 0.115
+height = 0.26
+
+[sub_resource type="SphereMesh" id="Mesh_Hair"]
+radius = 0.122
+height = 0.18
+
+[sub_resource type="BoxMesh" id="Mesh_Nose"]
+size = Vector3(0.04, 0.045, 0.045)
+
+[sub_resource type="CapsuleMesh" id="Mesh_Arm"]
+radius = 0.058
+height = 0.48
+
+[sub_resource type="SphereMesh" id="Mesh_Hand"]
+radius = 0.055
+height = 0.11
+
+[sub_resource type="CapsuleMesh" id="Mesh_Leg"]
+radius = 0.078
+height = 0.68
+
+[sub_resource type="BoxMesh" id="Mesh_Boot"]
+size = Vector3(0.14, 0.13, 0.24)
+
+[node name="VisualRoot" type="Node3D"]
+
+[node name="RigRoot" type="Node3D" parent="."]
+
+[node name="Pelvis" type="Node3D" parent="RigRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+
+[node name="HipsMesh" type="MeshInstance3D" parent="RigRoot/Pelvis"]
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Hips")
+surface_material_override/0 = SubResource("Mat_Trousers")
+
+[node name="Torso" type="Node3D" parent="RigRoot/Pelvis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+
+[node name="ChestMesh" type="MeshInstance3D" parent="RigRoot/Pelvis/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Torso")
+surface_material_override/0 = SubResource("Mat_Shirt")
+
+[node name="Head" type="Node3D" parent="RigRoot/Pelvis/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+
+[node name="HeadMesh" type="MeshInstance3D" parent="RigRoot/Pelvis/Torso/Head"]
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Head")
+surface_material_override/0 = SubResource("Mat_Skin")
+
+[node name="HairMesh" type="MeshInstance3D" parent="RigRoot/Pelvis/Torso/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.015)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Hair")
+surface_material_override/0 = SubResource("Mat_Hair")
+
+[node name="NoseMesh" type="MeshInstance3D" parent="RigRoot/Pelvis/Torso/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, -0.115)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Nose")
+surface_material_override/0 = SubResource("Mat_Skin")
+
+[node name="LeftShoulder" type="Node3D" parent="RigRoot/Pelvis/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 0.42, 0)
+
+[node name="LeftArmMesh" type="MeshInstance3D" parent="RigRoot/Pelvis/Torso/LeftShoulder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Arm")
+surface_material_override/0 = SubResource("Mat_Shirt")
+
+[node name="LeftHandMesh" type="MeshInstance3D" parent="RigRoot/Pelvis/Torso/LeftShoulder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49, 0)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Hand")
+surface_material_override/0 = SubResource("Mat_Skin")
+
+[node name="RightShoulder" type="Node3D" parent="RigRoot/Pelvis/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0.42, 0)
+
+[node name="RightArmMesh" type="MeshInstance3D" parent="RigRoot/Pelvis/Torso/RightShoulder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Arm")
+surface_material_override/0 = SubResource("Mat_Shirt")
+
+[node name="RightHandMesh" type="MeshInstance3D" parent="RigRoot/Pelvis/Torso/RightShoulder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49, 0)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Hand")
+surface_material_override/0 = SubResource("Mat_Skin")
+
+[node name="LeftHip" type="Node3D" parent="RigRoot/Pelvis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.06, 0)
+
+[node name="LeftLegMesh" type="MeshInstance3D" parent="RigRoot/Pelvis/LeftHip"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Leg")
+surface_material_override/0 = SubResource("Mat_Trousers")
+
+[node name="LeftBootMesh" type="MeshInstance3D" parent="RigRoot/Pelvis/LeftHip"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.78, -0.04)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Boot")
+surface_material_override/0 = SubResource("Mat_Boots")
+
+[node name="RightHip" type="Node3D" parent="RigRoot/Pelvis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.06, 0)
+
+[node name="RightLegMesh" type="MeshInstance3D" parent="RigRoot/Pelvis/RightHip"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Leg")
+surface_material_override/0 = SubResource("Mat_Trousers")
+
+[node name="RightBootMesh" type="MeshInstance3D" parent="RigRoot/Pelvis/RightHip"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.78, -0.04)
+visibility_range_end = 55.0
+mesh = SubResource("Mesh_Boot")
+surface_material_override/0 = SubResource("Mat_Boots")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]

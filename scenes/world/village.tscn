@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/props/village_house.tscn" id="1_house"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/village_shop.tscn" id="2_shop"]
@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/props/village_bench.tscn" id="11_bench"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/wooden_cart.tscn" id="12_cart"]
 [ext_resource type="Script" path="res://scripts/world/village_foliage.gd" id="13_foliage"]
+[ext_resource type="Script" path="res://scripts/world/village_npc_spawner.gd" id="14_npcspawn"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_Mat"]
 sky_top_color = Color(0.38, 0.58, 0.82, 1)
@@ -712,6 +713,7 @@ transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 31.5, 0, 30.0)
 script = ExtResource("13_foliage")
 
 [node name="NPCSpawns" type="Node3D" parent="."]
+script = ExtResource("14_npcspawn")
 
 [node name="NPC_Mayor_Aldric" type="Marker3D" parent="NPCSpawns"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -12.0)

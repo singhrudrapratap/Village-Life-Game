@@ -1,0 +1,22 @@
+{
+  "npc_id": "villager_clerk_01",
+  "nodes": {
+    "start": {
+      "speaker": "Clerk Rowan",
+      "text": "Good day! I keep Oakwood's notice board and regional ledgers in order. Mayor Aldric sends all newcomers my way.",
+      "voice_profile": "adult_male",
+      "choices": [
+        { "text": "Any news on the surrounding regions?", "next": "regions" },
+        { "text": "Nice to meet you, Rowan. Goodbye.", "next": "exit" }
+      ]
+    },
+    "regions": {
+      "speaker": "Clerk Rowan",
+      "text": "East lies the Whispering Forest, and north beyond the Waystone rise the mountain cliffs and lake district. Safe travels!",
+      "voice_profile": "adult_male",
+      "choices": [
+        { "text": "Thanks for the information.", "next": "exit" }
+      ]
+    }
+  }
+}

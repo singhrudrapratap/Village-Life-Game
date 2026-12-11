@@ -48,7 +48,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if GameState.is_paused:
+	if GameState.is_paused or GameState.in_dialogue:
+		if GameState.in_dialogue:
+			velocity.x = 0.0
+			velocity.z = 0.0
+			_update_animation(0.0, false)
 		return
 
 	_apply_gravity(delta)
@@ -83,7 +87,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if GameState.is_paused:
+	if GameState.is_paused or GameState.in_dialogue:
 		return
 	if event.is_action_pressed("interact"):
 		trigger_interact()

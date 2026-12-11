@@ -1,0 +1,20 @@
+{
+  "npc_id": "villager_elder_01",
+  "nodes": {
+    "start": {
+      "speaker": "Grandma Willow",
+      "text": "Ah, a kind face in the square! I've watched these oaks grow tall since I was knee-high.",
+      "voice_profile": "elder",
+      "choices": [
+        { "text": "Elara sent me to ask about chamomile.", "next": "herbs" },
+        { "text": "Enjoy the sunshine, Grandma Willow.", "next": "exit" }
+      ]
+    },
+    "herbs": {
+      "speaker": "Grandma Willow",
+      "text": "Oh, tell Elara my garden basket is always open for her! You'll find wild chamomile in the Forest once the trails open.",
+      "voice_profile": "elder",
+      "choices": [{ "text": "I'll let her know!", "next": "exit" }]
+    }
+  }
+}

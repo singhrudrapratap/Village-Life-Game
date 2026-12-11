@@ -1,0 +1,20 @@
+{
+  "npc_id": "villager_child_02",
+  "nodes": {
+    "start": {
+      "speaker": "Lina",
+      "text": "Hello! Pip and I are racing between the cottages and the Town Square. Did you try sprinting with Shift yet?",
+      "voice_profile": "child",
+      "choices": [
+        { "text": "Yes, though I have to watch my stamina!", "next": "stamina" },
+        { "text": "Have fun, Lina!", "next": "exit" }
+      ]
+    },
+    "stamina": {
+      "speaker": "Lina",
+      "text": "Standing still or walking slowly lets you catch your breath super fast!",
+      "voice_profile": "child",
+      "choices": [{ "text": "Thanks for the tip!", "next": "exit" }]
+    }
+  }
+}

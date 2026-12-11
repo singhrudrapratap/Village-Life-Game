@@ -1,0 +1,20 @@
+{
+  "npc_id": "merchant_blacksmith_01",
+  "nodes": {
+    "start": {
+      "speaker": "Smith Bran",
+      "text": "Clang of iron keeps the village running! I forge sturdy lanterns, nails, and travel tools.",
+      "voice_profile": "gruff",
+      "choices": [
+        { "text": "Any news about deliveries?", "next": "delivery" },
+        { "text": "See you later, Bran.", "next": "exit" }
+      ]
+    },
+    "delivery": {
+      "speaker": "Smith Bran",
+      "text": "Tell Mara at the General Store my crates are stacked and ready by the forge!",
+      "voice_profile": "gruff",
+      "choices": [{ "text": "Will do, Bran.", "next": "exit" }]
+    }
+  }
+}

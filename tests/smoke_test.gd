@@ -206,10 +206,125 @@ func _run_tests() -> void:
 	_assert(mm_count == 4, "FoliageMultiMesh renders 4 MultiMeshInstance3D batches (count=%d)" % mm_count)
 
 	var npc_spawns := village.get_node_or_null("NPCSpawns")
-	_assert(npc_spawns != null and npc_spawns.get_child_count() >= 10, "NPCSpawns has >=10 placeholder markers (count=%d)" % (npc_spawns.get_child_count() if npc_spawns else 0))
+	var marker_count := 0
+	if npc_spawns != null:
+		for child in npc_spawns.get_children():
+			if child is Marker3D:
+				marker_count += 1
+	_assert(marker_count >= 10, "NPCSpawns has >=10 placeholder markers (count=%d)" % marker_count)
 
 	var interactables := _count_interactables(village)
 	_assert(interactables >= 8, "Village has >=8 interactive buildings/landmarks (count=%d)" % interactables)
+
+	# 10c. Phase 3 Stage A: Single complete NPC interaction, voice & quest flow (Mayor Aldric -> Notice Board -> Clerk Rowan -> Turn-in)
+	var audio_mgr := get_tree().root.get_node_or_null("AudioManager")
+	var quest_mgr := get_tree().root.get_node_or_null("QuestManager")
+	var dlg_mgr := get_tree().root.get_node_or_null("DialogueManager")
+	_assert(audio_mgr != null and quest_mgr != null and dlg_mgr != null, "Phase 3 autoloads (AudioManager, QuestManager, DialogueManager) active")
+	_assert(AudioManager.has_voice_profile("elder") and AudioManager.has_voice_profile("child"), "AudioManager generated procedural voice profiles")
+
+	var mayor := npc_spawns.get_node_or_null("Mayor_Aldric") as NPCController
+	var clerk := npc_spawns.get_node_or_null("Clerk_Rowan") as NPCController
+	_assert(mayor != null and clerk != null, "Mayor Aldric and Clerk Rowan NPCs spawned")
+
+	if mayor != null and clerk != null:
+		# Move player next to Mayor Aldric and trigger E-key interaction
+		player.global_position = mayor.global_position + Vector3(0.0, 0.0, 1.2)
+		await _step_frames(5)
+		var mayor_inter := player.get_active_interactable()
+		_assert(mayor_inter != null and mayor_inter.get_parent() == mayor, "Player detects Mayor Aldric interactable")
+		player.trigger_interact()
+		await _step_frames(2)
+		_assert(DialogueManager.is_active and DialogueManager.current_npc_id == "villager_mayor_01", "DialogueManager opens Mayor Aldric conversation")
+
+		# Choose option 0 ("Yes, what should I check out first?") -> option 0 ("I'll do that right away!") -> option 0 (exit)
+		DialogueManager.choose_option(0)
+		await _step_frames(1)
+		DialogueManager.choose_option(0)
+		await _step_frames(1)
+		_assert(QuestManager.get_quest_status("welcome_oakwood") == "active", "Quest 'welcome_oakwood' accepted via dialogue choice")
+		DialogueManager.choose_option(0)
+		await _step_frames(2)
+		_assert(not DialogueManager.is_active, "Dialogue closes cleanly after choice")
+
+		# Complete Objective 1: Read Notice Board
+		var notice_board := village.get_node_or_null("Landmarks/NoticeBoard/BoardInteract")
+		_assert(notice_board != null, "NoticeBoard interactable exists")
+		if notice_board != null:
+			notice_board.call("interact", player)
+			await _step_frames(2)
+
+		# Complete Objective 2: Speak with Clerk Rowan
+		player.global_position = clerk.global_position + Vector3(0.0, 0.0, 1.2)
+		await _step_frames(5)
+		player.trigger_interact()
+		await _step_frames(2)
+		_assert(DialogueManager.is_active and DialogueManager.current_npc_id == "villager_clerk_01", "Dialogue opens for Clerk Rowan")
+		DialogueManager.choose_option(1) # Goodbye
+		await _step_frames(2)
+		_assert(QuestManager.get_quest_status("welcome_oakwood") == "ready_to_turn_in", "Quest 'welcome_oakwood' becomes ready_to_turn_in after objectives")
+
+		# Return to Mayor Aldric and turn in quest
+		player.global_position = mayor.global_position + Vector3(0.0, 0.0, 1.2)
+		await _step_frames(5)
+		var prev_gold := GameState.gold
+		var prev_xp := GameState.xp
+		player.trigger_interact()
+		await _step_frames(2)
+		_assert(DialogueManager.current_node_id == "turnin", "Mayor Aldric greets player with turn-in node")
+		DialogueManager.choose_option(0) # Accept Reward
+		await _step_frames(2)
+		_assert(QuestManager.get_quest_status("welcome_oakwood") == "completed", "Quest 'welcome_oakwood' marked completed")
+		_assert(GameState.gold == prev_gold + 50 and GameState.xp == prev_xp + 100, "Quest turn-in granted 50 Gold and 100 XP")
+		_assert(GameState.collected_items.has("Traveler's Token"), "Quest turn-in granted Traveler's Token item")
+
+	# 10d. Phase 3 Stage B: Verify all 12 NPCs, routine movement, Pip quest, QuestLogUI, and Phase 3 save/load
+	var all_npcs := get_tree().get_nodes_in_group("npcs")
+	_assert(all_npcs.size() == 12, "All 12 NPCs spawned at NPCSpawns markers (count=%d)" % all_npcs.size())
+
+	var pip := npc_spawns.get_node_or_null("Pip") as NPCController
+	_assert(pip != null, "Pip NPC spawned cleanly")
+	if pip != null:
+		var pip_start := pip.global_position
+		pip._wait_timer = 0.0
+		await _step_frames(30)
+		var pip_moved := (pip.global_position - pip_start).length()
+		_assert(pip_moved > 0.25, "NPC daily/patrol routine moves Pip smoothly (dist=%.2f)" % pip_moved)
+
+		# Start Pip's 'well_inspection' quest (VillageWell was already inspected in test #8 -> immediately ready!)
+		player.global_position = pip.global_position + Vector3(0.0, 0.0, 1.2)
+		await _step_frames(4)
+		player.trigger_interact()
+		await _step_frames(2)
+		DialogueManager.choose_option(0) # Want me to inspect the well?
+		await _step_frames(1)
+		DialogueManager.choose_option(0) # Start quest
+		await _step_frames(2)
+		_assert(QuestManager.get_quest_status("well_inspection") == "ready_to_turn_in", "Quest 'well_inspection' honors already-inspected well")
+
+	var quest_log := main_instance.get_node_or_null("QuestLogUI") as QuestLogUI
+	_assert(quest_log != null, "QuestLogUI exists in Main")
+	if quest_log != null:
+		quest_log.open()
+		await _step_frames(1)
+		_assert(quest_log.get_node("Overlay").visible == true, "QuestLogUI opens cleanly")
+		quest_log.close()
+		_assert(quest_log.get_node("Overlay").visible == false, "QuestLogUI closes cleanly")
+
+	# Save/Load Phase 3 quests + gold/xp round-trip
+	var gold_before := GameState.gold
+	var xp_before := GameState.xp
+	_assert(GameState.save_game(TEMP_SAVE_PATH), "Phase 3 Save writes quests and rewards")
+	GameState.gold = 0
+	GameState.xp = 0
+	QuestManager.active_quests.clear()
+	QuestManager.completed_quests.clear()
+	_assert(GameState.load_game(TEMP_SAVE_PATH), "Phase 3 Load restores state")
+	_assert(GameState.gold == gold_before and GameState.xp == xp_before, "Phase 3 Load restores gold and XP")
+	_assert(QuestManager.get_quest_status("welcome_oakwood") == "completed", "Phase 3 Load restores completed quests")
+	_assert(QuestManager.get_quest_status("well_inspection") == "ready_to_turn_in", "Phase 3 Load restores active quests")
+	if FileAccess.file_exists(TEMP_SAVE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_SAVE_PATH))
 
 	# 11. Pause toggle test
 	GameState.set_paused(true)

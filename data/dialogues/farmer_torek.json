@@ -1,0 +1,20 @@
+{
+  "npc_id": "villager_farmer_01",
+  "nodes": {
+    "start": {
+      "speaker": "Farmer Torek",
+      "text": "Good harvest weather this season! Those flour carts heading to the Market Plaza stay busy from dawn till dusk.",
+      "voice_profile": "adult_male",
+      "choices": [
+        { "text": "Elara asked about fresh herbs.", "next": "herbs" },
+        { "text": "Keep up the good work, Torek.", "next": "exit" }
+      ]
+    },
+    "herbs": {
+      "speaker": "Farmer Torek",
+      "text": "I set aside a fresh bundle of chamomile right by my cart! Let Elara know it's ready anytime.",
+      "voice_profile": "adult_male",
+      "choices": [{ "text": "I'll tell her right away.", "next": "exit" }]
+    }
+  }
+}

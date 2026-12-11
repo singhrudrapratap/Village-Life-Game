@@ -4,6 +4,9 @@ class_name HUDController
 
 @onready var _location_label: Label = $MarginContainer/TopLeftBox/LocationLabel
 @onready var _explored_label: Label = $MarginContainer/TopLeftBox/ExploredLabel
+@onready var _rewards_label: Label = $MarginContainer/TopLeftBox/RewardsLabel
+@onready var _quest_title_label: Label = $MarginContainer/TopLeftBox/QuestTrackerPanel/QuestVBox/QuestTitleLabel
+@onready var _quest_obj_label: Label = $MarginContainer/TopLeftBox/QuestTrackerPanel/QuestVBox/QuestObjLabel
 @onready var _clock_label: Label = $MarginContainer/TopRightBox/ClockPanel/ClockLabel
 @onready var _stamina_bar: ProgressBar = $BottomRight/StaminaPanel/StaminaVBox/StaminaBar
 @onready var _stamina_label: Label = $BottomRight/StaminaPanel/StaminaVBox/StaminaLabel
@@ -24,12 +27,20 @@ func _ready() -> void:
 	GameState.notification_requested.connect(_on_notification_requested)
 	GameState.location_changed.connect(_on_location_changed)
 	GameState.stamina_changed.connect(_on_stamina_changed)
-	GameState.state_loaded.connect(_update_explored_label)
+	GameState.rewards_changed.connect(_on_rewards_changed)
+	GameState.state_loaded.connect(_on_state_loaded)
+	QuestManager.quest_started.connect(func(_id: String) -> void: _update_quest_tracker())
+	QuestManager.quest_updated.connect(func(_id: String) -> void: _update_quest_tracker())
+	QuestManager.quest_ready_to_turn_in.connect(func(_id: String) -> void: _update_quest_tracker())
+	QuestManager.quest_completed.connect(func(_id: String) -> void: _update_quest_tracker())
+	QuestManager.tracked_quest_changed.connect(func(_id: String) -> void: _update_quest_tracker())
 	TimeManager.minute_changed.connect(_on_time_changed)
 	TimeManager.day_changed.connect(_on_day_changed)
 
 	_update_location_label(GameState.current_location_name)
 	_update_explored_label()
+	_update_rewards_label()
+	_update_quest_tracker()
 	_update_clock_label()
 	_on_stamina_changed(GameState.player_stamina, GameState.player_max_stamina, GameState.player_exhausted)
 
@@ -85,6 +96,43 @@ func _update_location_label(location_name: String) -> void:
 func _update_explored_label() -> void:
 	var count := GameState.inspected_interactables.size()
 	_explored_label.text = "Landmarks Inspected: %d" % count
+
+
+func _on_rewards_changed(_gold: int, _xp: int) -> void:
+	_update_rewards_label()
+
+
+func _on_state_loaded() -> void:
+	_update_explored_label()
+	_update_rewards_label()
+	_update_quest_tracker()
+
+
+func _update_rewards_label() -> void:
+	if _rewards_label != null:
+		_rewards_label.text = "Gold: %d   |   XP: %d" % [GameState.gold, GameState.xp]
+
+
+func _update_quest_tracker() -> void:
+	if _quest_title_label == null or _quest_obj_label == null:
+		return
+	var q: Dictionary = QuestManager.get_tracked_quest()
+	if q.is_empty():
+		_quest_title_label.text = "Quest Tracker (Press Q)"
+		_quest_obj_label.text = "Speak with villagers (e.g. Mayor Aldric) to begin."
+		return
+
+	_quest_title_label.text = "Quest: %s" % str(q.get("title", ""))
+	if bool(q.get("ready_to_turn_in", false)):
+		_quest_obj_label.text = "Return to quest giver to claim rewards!"
+		return
+
+	var lines: Array[String] = []
+	for obj_var in q.get("objectives", []):
+		var obj: Dictionary = obj_var
+		var mark := "[x]" if bool(obj.get("completed", false)) else "[ ]"
+		lines.append("%s %s (%d/%d)" % [mark, str(obj.get("description", "")), int(obj.get("current", 0)), int(obj.get("required", 1))])
+	_quest_obj_label.text = "\n".join(lines)
 
 
 func _update_clock_label() -> void:

@@ -1,0 +1,65 @@
+{
+  "npc_id": "villager_guard_01",
+  "entry_routes": [
+    {
+      "node": "turnin",
+      "conditions": { "quest_status": { "gate_patrol_report": "ready_to_turn_in" } }
+    },
+    {
+      "node": "in_progress",
+      "conditions": { "quest_status": { "gate_patrol_report": "active" } }
+    },
+    {
+      "node": "after_quest",
+      "conditions": { "quest_status": { "gate_patrol_report": "completed" } }
+    }
+  ],
+  "nodes": {
+    "start": {
+      "speaker": "Captain Varen",
+      "text": "Stand tall, traveler. I watch the North Gate and the Oakwood Waystone road.",
+      "voice_profile": "gruff",
+      "choices": [
+        { "text": "Any patrol duties I can assist with?", "next": "offer" },
+        { "text": "Carry on, Captain.", "next": "exit" }
+      ]
+    },
+    "offer": {
+      "speaker": "Captain Varen",
+      "text": "Inspect the Oakwood Waystone just north of here and check in with Guard Mara over by the Market Plaza.",
+      "voice_profile": "gruff",
+      "choices": [
+        {
+          "text": "Consider it done, Captain.",
+          "next": "exit",
+          "effects": { "start_quest": "gate_patrol_report" }
+        },
+        { "text": "Not at the moment.", "next": "exit" }
+      ]
+    },
+    "in_progress": {
+      "speaker": "Captain Varen",
+      "text": "Make sure you touch the Oakwood Waystone and get Guard Mara's report near the Market.",
+      "voice_profile": "gruff",
+      "choices": [{ "text": "Understood.", "next": "exit" }]
+    },
+    "turnin": {
+      "speaker": "Captain Varen",
+      "text": "Waystone steady and market peaceful? Good work! Take this Guard's Seal and your pay.",
+      "voice_profile": "gruff",
+      "choices": [
+        {
+          "text": "Accept Reward (+60 Gold, +100 XP, Guard's Seal)",
+          "next": "exit",
+          "effects": { "complete_quest": "gate_patrol_report" }
+        }
+      ]
+    },
+    "after_quest": {
+      "speaker": "Captain Varen",
+      "text": "When the Waystone unlocks in Phase 4, you'll be able to travel straight to the Forest, Mountain, and Lake.",
+      "voice_profile": "gruff",
+      "choices": [{ "text": "Thanks, Captain.", "next": "exit" }]
+    }
+  }
+}

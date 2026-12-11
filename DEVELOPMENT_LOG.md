@@ -1,5 +1,30 @@
 # Development Log — Village Life: Open World
 
+## 2026-12-11 (Update 5) — Phase 3: NPC System, Dialogue, Voice & Quest System
+
+### Implemented Systems & Content
+- **Realistic Customizable NPCs (`scenes/npc/`, `scripts/npc/`):**
+  - `npc_visual_placeholder.tscn` & `npc_base.tscn`: Realistic-proportioned human NPC rig (`CharacterBody3D`, capsule collision, `idle`/`walk` animations, `ContactShadow`, billboarded `NameplateLabel` & dynamic `!`/`?` `QuestMarkerLabel`, `visibility_range_end = 55.0` for Intel HD 4600).
+  - `npc_controller.gd` & `npc_interact_trigger.gd`: Supports runtime clothing/hair/skin/scale customization, road/plaza waypoint patrol, `TimeManager.hour_changed` daily schedule anchors, `E`-key interaction (NPC turns to face player and pauses routine while conversing), and automatic obstacle-stall recovery.
+  - `scripts/world/village_npc_spawner.gd`: Spawns all **12 unique NPCs** at the existing `NPCSpawns` markers in `scenes/world/village.tscn` (`Mayor Aldric`, `Clerk Rowan`, `Captain Varen`, `Guard Mara`, `Grandma Willow`, `Farmer Torek`, `Pip`, `Lina`, `Merchant Mara`, `Smith Bran`, `Apothecary Elara`, `Tailor Pieter`).
+- **Legally Usable Procedural Voice Playback (`scripts/autoload/audio_manager.gd`):**
+  - `AudioManager` autoload synthesizes deterministic 16-bit `AudioStreamWAV` voice blips in pure GDScript for all 8 profiles (`elder`, `adult_male`, `adult_female`, `child`, `gruff`, `cheerful`, `mysterious`, `traveler`) plus `quest_accept`, `quest_complete`, and `ui_click` chimes (and checks `res://assets/audio/voice/*.wav` for optional future overrides).
+- **Dialogue System (`scripts/autoload/dialogue_manager.gd`, `scenes/ui/dialogue_ui.tscn`, `data/dialogues/*.json`):**
+  - `DialogueManager` autoload parses JSON dialogue trees (`12` NPC JSON files in `data/dialogues/`) with conditional entry routing (`ready_to_turn_in`, `active`, `completed`) and choice effects (`start_quest`, `complete_quest`).
+  - `DialogueUI` displays speaker name, role label, typewriter text synced with `AudioManager` voice blips, and selectable choice buttons (`1`–`4` keys or click).
+- **Quest System & Tracking UI (`scripts/autoload/quest_manager.gd`, `scenes/ui/hud.tscn`, `scenes/ui/quest_log_ui.tscn`):**
+  - `QuestManager` autoload manages 5 complete village quests (`welcome_oakwood`, `well_inspection`, `market_supply_run`, `herbal_remedy`, `gate_patrol_report`) with `inspect` and `talk` objectives, Gold/XP/item rewards, and `GameState` JSON save/load persistence (`SAVE_VERSION = 2`).
+  - Added live **Quest Tracker** + Gold/XP readout to `HUD` and toggleable **Journal & Quests** modal (`QuestLogUI`, `Q` key).
+
+### Verification & Test Results
+- **Stage A (First Single-NPC Flow):** Built and verified Mayor Aldric -> Notice Board -> Clerk Rowan -> Turn-in (`welcome_oakwood`) with **63/63** checks passing (`TEST_EXIT=0`).
+- **Stage B (All 12 NPCs & Full Phase 1–3 Suite):**
+  - `Godot_v4.6.2-stable_win64_console.exe --headless --path . --import --quit`: Passed (`exit 0`).
+  - `Godot_v4.6.2-stable_win64_console.exe --headless --path . res://tests/smoke_test.tscn`: Passed **75/75** checks (`TEST_EXIT=0`), verifying all Phase 1 & Phase 2 features plus 12 spawned NPCs, NPC routine movement, `E`-key conversation, `AudioManager` voice profiles, quest start -> objective progress -> completion -> rewards, `QuestLogUI`, and Phase 3 JSON save/load persistence.
+  - `Godot_v4.6.2-stable_win64_console.exe --path . --quit-after 30`: Passed (`RENDER_EXIT=0`) on `Intel(R) HD Graphics 4600` (ANGLE OpenGL ES 3.0 Compatibility Renderer) with zero errors.
+
+---
+
 ## 2026-12-11 (Update 4) — Phase 2: Complete Village Environment
 
 ### Implemented Village Features

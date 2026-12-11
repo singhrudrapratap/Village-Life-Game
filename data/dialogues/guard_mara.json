@@ -1,0 +1,20 @@
+{
+  "npc_id": "villager_guard_02",
+  "nodes": {
+    "start": {
+      "speaker": "Guard Mara",
+      "text": "All quiet in the Market Plaza today! Keep your stamina steady if you sprint down the crossroads.",
+      "voice_profile": "adult_female",
+      "choices": [
+        { "text": "Any tips for exploring Oakwood?", "next": "tips" },
+        { "text": "Stay sharp, Guard Mara.", "next": "exit" }
+      ]
+    },
+    "tips": {
+      "speaker": "Guard Mara",
+      "text": "You can pause anytime with Esc to save your progress, or press Q to inspect your active quests.",
+      "voice_profile": "adult_female",
+      "choices": [{ "text": "Good advice. Thanks!", "next": "exit" }]
+    }
+  }
+}

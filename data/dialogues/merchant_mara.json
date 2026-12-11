@@ -1,0 +1,65 @@
+{
+  "npc_id": "merchant_general_01",
+  "entry_routes": [
+    {
+      "node": "turnin",
+      "conditions": { "quest_status": { "market_supply_run": "ready_to_turn_in" } }
+    },
+    {
+      "node": "in_progress",
+      "conditions": { "quest_status": { "market_supply_run": "active" } }
+    },
+    {
+      "node": "after_quest",
+      "conditions": { "quest_status": { "market_supply_run": "completed" } }
+    }
+  ],
+  "nodes": {
+    "start": {
+      "speaker": "Merchant Mara",
+      "text": "Welcome to Oakwood General Store! Need supplies or a quick errand for coin?",
+      "voice_profile": "adult_female",
+      "choices": [
+        { "text": "What errand do you have?", "next": "offer" },
+        { "text": "Just browsing for now.", "next": "exit" }
+      ]
+    },
+    "offer": {
+      "speaker": "Merchant Mara",
+      "text": "Could you check on Bran's Blacksmith Forge to the south and browse the Market Stalls to the east to confirm our crate delivery arrived?",
+      "voice_profile": "adult_female",
+      "choices": [
+        {
+          "text": "I'll check both places.",
+          "next": "exit",
+          "effects": { "start_quest": "market_supply_run" }
+        },
+        { "text": "Not right now.", "next": "exit" }
+      ]
+    },
+    "in_progress": {
+      "speaker": "Merchant Mara",
+      "text": "Don't forget to inspect both Bran's Blacksmith Forge and the Village Market Stalls!",
+      "voice_profile": "adult_female",
+      "choices": [{ "text": "Will do.", "next": "exit" }]
+    },
+    "turnin": {
+      "speaker": "Merchant Mara",
+      "text": "Everything is accounted for? Wonderful! Take this Brass Lantern and coin for your trouble.",
+      "voice_profile": "adult_female",
+      "choices": [
+        {
+          "text": "Accept Reward (+75 Gold, +120 XP, Brass Lantern)",
+          "next": "exit",
+          "effects": { "complete_quest": "market_supply_run" }
+        }
+      ]
+    },
+    "after_quest": {
+      "speaker": "Merchant Mara",
+      "text": "That Brass Lantern will serve you well when the 24-hour cycle turns to dusk.",
+      "voice_profile": "adult_female",
+      "choices": [{ "text": "See you around, Mara.", "next": "exit" }]
+    }
+  }
+}

@@ -1,0 +1,77 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/npc_controller.gd" id="1_npc"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc_visual_placeholder.tscn" id="2_vis"]
+[ext_resource type="Script" path="res://scripts/player/player_animator.gd" id="3_anim"]
+[ext_resource type="Script" path="res://scripts/npc/npc_interact_trigger.gd" id="4_trig"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_NPCBody"]
+radius = 0.32
+height = 1.74
+
+[sub_resource type="SphereShape3D" id="Shape_NPCInteract"]
+radius = 2.1
+
+[sub_resource type="StandardMaterial3D" id="Mat_Shadow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.05, 0.06, 0.05, 0.3)
+
+[sub_resource type="CylinderMesh" id="Mesh_Shadow"]
+top_radius = 0.4
+bottom_radius = 0.4
+height = 0.01
+radial_segments = 14
+
+[node name="NPCBase" type="CharacterBody3D" groups=["npcs"]]
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("1_npc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, 0)
+shape = SubResource("Shape_NPCBody")
+
+[node name="VisualRoot" parent="." instance=ExtResource("2_vis")]
+
+[node name="ContactShadow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+visibility_range_end = 45.0
+cast_shadow = 0
+mesh = SubResource("Mesh_Shadow")
+surface_material_override/0 = SubResource("Mat_Shadow")
+
+[node name="PlayerAnimator" type="Node" parent="."]
+script = ExtResource("3_anim")
+
+[node name="NameplateLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, 0)
+visibility_range_end = 26.0
+billboard = 1
+no_depth_test = true
+modulate = Color(0.96, 0.94, 0.86, 1)
+outline_modulate = Color(0.08, 0.1, 0.09, 0.9)
+text = "Villager"
+font_size = 24
+outline_size = 6
+
+[node name="QuestMarkerLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.42, 0)
+visibility_range_end = 34.0
+billboard = 1
+no_depth_test = true
+modulate = Color(0.98, 0.84, 0.34, 1)
+outline_modulate = Color(0.08, 0.1, 0.09, 0.95)
+text = "!"
+font_size = 38
+outline_size = 8
+
+[node name="NPCInteractArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("4_trig")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NPCInteractArea"]
+shape = SubResource("Shape_NPCInteract")

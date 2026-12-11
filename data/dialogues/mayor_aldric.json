@@ -1,0 +1,87 @@
+{
+  "npc_id": "villager_mayor_01",
+  "entry_routes": [
+    {
+      "node": "turnin",
+      "conditions": { "quest_status": { "welcome_oakwood": "ready_to_turn_in" } }
+    },
+    {
+      "node": "in_progress",
+      "conditions": { "quest_status": { "welcome_oakwood": "active" } }
+    },
+    {
+      "node": "after_quest",
+      "conditions": { "quest_status": { "welcome_oakwood": "completed" } }
+    }
+  ],
+  "nodes": {
+    "start": {
+      "speaker": "Mayor Aldric",
+      "text": "Welcome to Oakwood Village, traveler! I'm Mayor Aldric. Would you like a quick orientation around the square?",
+      "voice_profile": "elder",
+      "choices": [
+        { "text": "Yes, what should I check out first?", "next": "quest_offer" },
+        { "text": "Tell me about Oakwood Village.", "next": "lore" },
+        { "text": "Maybe later. Goodbye.", "next": "exit" }
+      ]
+    },
+    "lore": {
+      "speaker": "Mayor Aldric",
+      "text": "Oakwood sits where the forest trails meet the mountain pass. Our shops, market stalls, and old well keep the whole valley supplied.",
+      "voice_profile": "elder",
+      "choices": [
+        { "text": "How can I help around town?", "next": "quest_offer" },
+        { "text": "Good to know. Goodbye.", "next": "exit" }
+      ]
+    },
+    "quest_offer": {
+      "speaker": "Mayor Aldric",
+      "text": "Read the Village Notice Board near the square and introduce yourself to Clerk Rowan. Come back to me afterward for your traveler's stipend.",
+      "voice_profile": "elder",
+      "choices": [
+        {
+          "text": "I'll do that right away!",
+          "next": "quest_accepted",
+          "effects": { "start_quest": "welcome_oakwood" }
+        },
+        { "text": "Not right now.", "next": "exit" }
+      ]
+    },
+    "quest_accepted": {
+      "speaker": "Mayor Aldric",
+      "text": "Splendid! You can track your progress in the top-left Quest Tracker or press Q anytime.",
+      "voice_profile": "elder",
+      "choices": [
+        { "text": "Thank you, Mayor.", "next": "exit" }
+      ]
+    },
+    "in_progress": {
+      "speaker": "Mayor Aldric",
+      "text": "Have you read the Notice Board and spoken with Clerk Rowan yet? Both are just south of the Town Hall steps.",
+      "voice_profile": "elder",
+      "choices": [
+        { "text": "I'm still working on it.", "next": "exit" }
+      ]
+    },
+    "turnin": {
+      "speaker": "Mayor Aldric",
+      "text": "Ah, you've checked the Notice Board and met Rowan! Oakwood is lucky to have a capable explorer around. Please accept this reward.",
+      "voice_profile": "elder",
+      "choices": [
+        {
+          "text": "Accept Reward (+50 Gold, +100 XP, Traveler's Token)",
+          "next": "exit",
+          "effects": { "complete_quest": "welcome_oakwood" }
+        }
+      ]
+    },
+    "after_quest": {
+      "speaker": "Mayor Aldric",
+      "text": "Good to see you again! Check with Pip by the well, Merchant Mara, or Captain Varen at the north gate if you want more tasks.",
+      "voice_profile": "elder",
+      "choices": [
+        { "text": "I'll talk to them. Farewell!", "next": "exit" }
+      ]
+    }
+  }
+}

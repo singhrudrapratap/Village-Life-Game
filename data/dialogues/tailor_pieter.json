@@ -1,0 +1,20 @@
+{
+  "npc_id": "merchant_tailor_01",
+  "nodes": {
+    "start": {
+      "speaker": "Tailor Pieter",
+      "text": "Welcome to Pieter's Tailor & Hearth! Good wool cloaks and warm bread make every mountain hike easier.",
+      "voice_profile": "adult_male",
+      "choices": [
+        { "text": "What's special about Oakwood cloth?", "next": "cloth" },
+        { "text": "Thank you, Pieter.", "next": "exit" }
+      ]
+    },
+    "cloth": {
+      "speaker": "Tailor Pieter",
+      "text": "Woven tightly to keep out mountain winds and forest mist. Stop by whenever you're heading out of the valley!",
+      "voice_profile": "adult_male",
+      "choices": [{ "text": "I'll remember that.", "next": "exit" }]
+    }
+  }
+}

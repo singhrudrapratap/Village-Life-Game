@@ -1,14 +1,17 @@
 extends Node
-## Global lightweight game state, stamina/peaceful mode flags, save/load, and event bus.
+## Global lightweight game state, stamina/peaceful mode flags, rewards, save/load, and event bus.
 
 signal interaction_prompt_changed(prompt_text: String)
 signal notification_requested(title: String, body: String)
 signal pause_toggled(paused: bool)
 signal location_changed(location_id: String, location_name: String)
 signal stamina_changed(current: float, max_value: float, is_exhausted: bool)
+signal inspection_recorded(interactable_id: String)
+signal rewards_changed(gold: int, xp: int)
+signal dialogue_state_changed(active: bool)
 signal state_loaded
 
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
 const DEFAULT_SAVE_PATH: String = "user://save_slot_1.json"
 
 # Peaceful exploration mode (Blocker 3 default: no combat for v1.0).
@@ -17,11 +20,17 @@ var combat_enabled: bool = false
 var current_location_id: String = "village"
 var current_location_name: String = "Oakwood Village"
 var is_paused: bool = false
+var in_dialogue: bool = false
 
 # Player stamina snapshot (Blocker 1 default: simple drain on run, restore on rest).
 var player_stamina: float = 100.0
 var player_max_stamina: float = 100.0
 var player_exhausted: bool = false
+
+# Explorer rewards & progression (Phase 3+).
+var gold: int = 0
+var xp: int = 0
+var collected_items: Dictionary = {}
 
 # Hooks for Phase 7 mobile controls (populated by TouchHUD on Android/touch devices).
 var virtual_move_vector: Vector2 = Vector2.ZERO
@@ -64,6 +73,13 @@ func toggle_pause() -> void:
 	set_paused(not is_paused)
 
 
+func set_in_dialogue(active: bool) -> void:
+	if in_dialogue == active:
+		return
+	in_dialogue = active
+	dialogue_state_changed.emit(active)
+
+
 func set_interaction_prompt(prompt_text: String) -> void:
 	interaction_prompt_changed.emit(prompt_text)
 
@@ -76,6 +92,17 @@ func record_inspection(interactable_id: String) -> void:
 	if interactable_id.is_empty():
 		return
 	inspected_interactables[interactable_id] = true
+	inspection_recorded.emit(interactable_id)
+
+
+func grant_rewards(add_gold: int, add_xp: int, items: Array = []) -> void:
+	gold += maxi(0, add_gold)
+	xp += maxi(0, add_xp)
+	for item_name in items:
+		var key := str(item_name)
+		if not key.is_empty():
+			collected_items[key] = int(collected_items.get(key, 0)) + 1
+	rewards_changed.emit(gold, xp)
 
 
 func update_stamina(current: float, max_value: float, exhausted: bool) -> void:
@@ -105,9 +132,13 @@ func save_game(save_path: String = DEFAULT_SAVE_PATH) -> bool:
 		"player_position": pos_arr,
 		"player_rotation_y": rot_y,
 		"stamina": player_stamina,
+		"gold": gold,
+		"xp": xp,
+		"collected_items": collected_items.duplicate(true),
 		"discovered_locations": discovered_locations.duplicate(true),
 		"inspected_interactables": inspected_interactables.duplicate(true),
 		"time": TimeManager.get_save_data(),
+		"quests": QuestManager.get_save_data(),
 	}
 
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
@@ -135,7 +166,7 @@ func load_game(save_path: String = DEFAULT_SAVE_PATH) -> bool:
 		return false
 
 	var data: Dictionary = parsed
-	if int(data.get("version", 0)) != SAVE_VERSION:
+	if int(data.get("version", 0)) < 1:
 		push_warning("GameState: Save version mismatch in '%s'." % save_path)
 
 	var disc: Variant = data.get("discovered_locations", {"village": true})
@@ -146,6 +177,12 @@ func load_game(save_path: String = DEFAULT_SAVE_PATH) -> bool:
 	if insp is Dictionary:
 		inspected_interactables = (insp as Dictionary).duplicate(true)
 
+	gold = int(data.get("gold", 0))
+	xp = int(data.get("xp", 0))
+	var items_val: Variant = data.get("collected_items", {})
+	collected_items = (items_val as Dictionary).duplicate(true) if items_val is Dictionary else {}
+	rewards_changed.emit(gold, xp)
+
 	set_location(
 		str(data.get("location_id", "village")),
 		str(data.get("location_name", "Oakwood Village"))
@@ -154,6 +191,10 @@ func load_game(save_path: String = DEFAULT_SAVE_PATH) -> bool:
 	var time_data: Variant = data.get("time", {})
 	if time_data is Dictionary:
 		TimeManager.load_save_data(time_data as Dictionary)
+
+	var quest_data: Variant = data.get("quests", {})
+	if quest_data is Dictionary:
+		QuestManager.load_save_data(quest_data as Dictionary)
 
 	var player := get_player()
 	if player != null:

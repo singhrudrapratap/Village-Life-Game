@@ -1,0 +1,65 @@
+{
+  "npc_id": "villager_child_01",
+  "entry_routes": [
+    {
+      "node": "turnin",
+      "conditions": { "quest_status": { "well_inspection": "ready_to_turn_in" } }
+    },
+    {
+      "node": "in_progress",
+      "conditions": { "quest_status": { "well_inspection": "active" } }
+    },
+    {
+      "node": "after_quest",
+      "conditions": { "quest_status": { "well_inspection": "completed" } }
+    }
+  ],
+  "nodes": {
+    "start": {
+      "speaker": "Pip",
+      "text": "Hi! Did you hear the echo down the Old Stone Well? I think it comes all the way from the mountain springs!",
+      "voice_profile": "child",
+      "choices": [
+        { "text": "Want me to inspect the well for you?", "next": "offer" },
+        { "text": "Maybe later, Pip.", "next": "exit" }
+      ]
+    },
+    "offer": {
+      "speaker": "Pip",
+      "text": "Yes please! Walk over to the Old Stone Well and press E to inspect it, then tell me if the water looks clear.",
+      "voice_profile": "child",
+      "choices": [
+        {
+          "text": "Sure thing, I'll check the well.",
+          "next": "exit",
+          "effects": { "start_quest": "well_inspection" }
+        },
+        { "text": "Another time.", "next": "exit" }
+      ]
+    },
+    "in_progress": {
+      "speaker": "Pip",
+      "text": "The Old Stone Well is right here in the center of the square! Go inspect it and come back!",
+      "voice_profile": "child",
+      "choices": [{ "text": "On my way!", "next": "exit" }]
+    },
+    "turnin": {
+      "speaker": "Pip",
+      "text": "Cool spring water from the northern hills? Awesome! Here, take this crisp apple and some coins I found!",
+      "voice_profile": "child",
+      "choices": [
+        {
+          "text": "Thanks, Pip! (+25 Gold, +50 XP, Fresh Apple)",
+          "next": "exit",
+          "effects": { "complete_quest": "well_inspection" }
+        }
+      ]
+    },
+    "after_quest": {
+      "speaker": "Pip",
+      "text": "I can't wait to explore the forest waterfall when I'm older!",
+      "voice_profile": "child",
+      "choices": [{ "text": "Stay safe near the square!", "next": "exit" }]
+    }
+  }
+}

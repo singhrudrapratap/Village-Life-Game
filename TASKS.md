@@ -48,12 +48,16 @@
 - [~] Replace placeholder meshes/animations with Hermes CC0 packs (`Quaternius Universal Base Characters`, `UAL`, `Medieval Village MegaKit`) once downloaded into `assets/`
 - [ ] Bake `NavigationMesh` and `LightmapGI` for Village Center after final 3D models are imported
 
-## Phase 3: NPCs, Dialogue & Quests (Not Started — Next After Phase 2 Polish)
-- [ ] Implement `NPCManager`, `DialogueManager`, `QuestManager`, and `RelationshipManager` autoloads
-- [ ] Create `NPCBase.tscn` + `NPCData` / `QuestData` resources per `research/NPC_DESIGN.md`
-- [ ] NPC walking routines / schedule integration with `TimeManager`
-- [ ] Dialogue UI + Easy SFX procedural voice blips (`research/VOICE_ASSETS.md`)
-- [ ] Quest tracker HUD and initial village quests
+## Phase 3: NPCs, Dialogue, Voice & Quests (COMPLETE — Placeholder Models; CC0 Model Swap Pending)
+- [x] Create realistic-proportioned customizable human NPC rig (`scenes/npc/npc_base.tscn`, `scenes/npc/npc_visual_placeholder.tscn`) with `idle`/`walk` animations and `visibility_range_end` optimization
+- [x] Implement `NPCController` (`scripts/npc/npc_controller.gd`) with `E`-key interaction, waypoint patrol, and `TimeManager` daily schedule anchors
+- [x] Connect all 12 existing `NPCSpawns` markers (`scripts/world/village_npc_spawner.gd`) with distinct roles, colors, scales, and routines
+- [x] Implement `AudioManager` (`scripts/autoload/audio_manager.gd`) with legally usable procedural `AudioStreamWAV` voice blips (8 profiles per `research/VOICE_ASSETS.md`) and quest chimes
+- [x] Implement `DialogueManager` (`scripts/autoload/dialogue_manager.gd`), JSON dialogue trees (`data/dialogues/*.json` for all 12 NPCs), and `DialogueUI` (`scenes/ui/dialogue_ui.tscn`) with speaker names, typewriter voice blips, and choices
+- [x] Implement `QuestManager` (`scripts/autoload/quest_manager.gd`) with 5 village quests, objective tracking (`inspect`, `talk`), rewards (Gold, XP, items), and JSON save/load persistence
+- [x] Add HUD Quest Tracker (`scenes/ui/hud.tscn`) and toggleable `QuestLogUI` (`Q` key, `scenes/ui/quest_log_ui.tscn`)
+- [x] Verify Phase 3 via automated smoke tests (75/75 passing) and live Compatibility Renderer boot on Intel HD Graphics 4600
+- [~] Replace NPC placeholder meshes with Quaternius/KayKit/Vuena GLB models once downloaded into `assets/characters/npcs/`
 
 ## Phase 4: Teleport System
 - [ ] Implement `TeleportManager` autoload with async `ResourceLoader.load_threaded_request()` and loading screen

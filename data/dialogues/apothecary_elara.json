@@ -1,0 +1,65 @@
+{
+  "npc_id": "merchant_apothecary_01",
+  "entry_routes": [
+    {
+      "node": "turnin",
+      "conditions": { "quest_status": { "herbal_remedy": "ready_to_turn_in" } }
+    },
+    {
+      "node": "in_progress",
+      "conditions": { "quest_status": { "herbal_remedy": "active" } }
+    },
+    {
+      "node": "after_quest",
+      "conditions": { "quest_status": { "herbal_remedy": "completed" } }
+    }
+  ],
+  "nodes": {
+    "start": {
+      "speaker": "Apothecary Elara",
+      "text": "Hello traveler! The scent of dried thyme and chamomile fills the air today.",
+      "voice_profile": "cheerful",
+      "choices": [
+        { "text": "Do you need help gathering ingredients?", "next": "offer" },
+        { "text": "Just passing through.", "next": "exit" }
+      ]
+    },
+    "offer": {
+      "speaker": "Apothecary Elara",
+      "text": "I'm brewing a soothing tea! Please ask Grandma Willow in the square and Farmer Torek near the southeastern farmstead if they have spare herbs.",
+      "voice_profile": "cheerful",
+      "choices": [
+        {
+          "text": "I'll talk to both of them.",
+          "next": "exit",
+          "effects": { "start_quest": "herbal_remedy" }
+        },
+        { "text": "Maybe later.", "next": "exit" }
+      ]
+    },
+    "in_progress": {
+      "speaker": "Apothecary Elara",
+      "text": "Speak with Grandma Willow near the square and Farmer Torek by the southeast farmstead, then come back!",
+      "voice_profile": "cheerful",
+      "choices": [{ "text": "I'm on it.", "next": "exit" }]
+    },
+    "turnin": {
+      "speaker": "Apothecary Elara",
+      "text": "You spoke with Willow and Torek? Thank you so much! Here is a Healing Salve and your reward.",
+      "voice_profile": "cheerful",
+      "choices": [
+        {
+          "text": "Accept Reward (+80 Gold, +150 XP, Healing Salve)",
+          "next": "exit",
+          "effects": { "complete_quest": "herbal_remedy" }
+        }
+      ]
+    },
+    "after_quest": {
+      "speaker": "Apothecary Elara",
+      "text": "Wait until you see the rare herbs growing near the Forest waterfall!",
+      "voice_profile": "cheerful",
+      "choices": [{ "text": "Looking forward to it!", "next": "exit" }]
+    }
+  }
+}

@@ -90,6 +90,39 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 14
 text = "Landmarks Inspected: 0"
 
+[node name="RewardsLabel" type="Label" parent="MarginContainer/TopLeftBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.54, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 13
+text = "Gold: 0   |   XP: 0"
+
+[node name="QuestTrackerPanel" type="PanelContainer" parent="MarginContainer/TopLeftBox"]
+custom_minimum_size = Vector2(275, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_Badge")
+
+[node name="QuestVBox" type="VBoxContainer" parent="MarginContainer/TopLeftBox/QuestTrackerPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="QuestTitleLabel" type="Label" parent="MarginContainer/TopLeftBox/QuestTrackerPanel/QuestVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.88, 0.58, 1)
+theme_override_font_sizes/font_size = 14
+text = "Quest Tracker (Press Q)"
+
+[node name="QuestObjLabel" type="Label" parent="MarginContainer/TopLeftBox/QuestTrackerPanel/QuestVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.91, 0.87, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+text = "Speak with villagers (e.g. Mayor Aldric) to begin."
+
 [node name="TopRightBox" type="VBoxContainer" parent="MarginContainer"]
 layout_mode = 2
 size_flags_horizontal = 8
@@ -120,8 +153,8 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.92, 0.89, 1)
 theme_override_font_sizes/font_size = 13
 text = "WASD: Move   |   Shift: Run
-E: Interact   |   Scroll: Zoom
-Esc: Pause"
+E: Interact   |   Q: Quests
+Scroll: Zoom   |   Esc: Pause"
 
 [node name="BottomCenter" type="Control" parent="."]
 layout_mode = 3
