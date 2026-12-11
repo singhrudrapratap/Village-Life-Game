@@ -1,0 +1,91 @@
+[gd_scene load_steps=11 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_StallWood"]
+albedo_color = Color(0.45, 0.31, 0.19, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_Cloth"]
+albedo_color = Color(0.76, 0.55, 0.24, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_GoodsGreen"]
+albedo_color = Color(0.32, 0.56, 0.26, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_GoodsWarm"]
+albedo_color = Color(0.78, 0.36, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="Mesh_Counter"]
+size = Vector3(2.8, 0.92, 1.15)
+
+[sub_resource type="BoxMesh" id="Mesh_Post"]
+size = Vector3(0.14, 2.35, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_Canopy"]
+size = Vector3(3.1, 0.12, 1.95)
+
+[sub_resource type="BoxMesh" id="Mesh_Crate"]
+size = Vector3(0.55, 0.42, 0.55)
+
+[sub_resource type="CylinderMesh" id="Mesh_Barrel"]
+top_radius = 0.28
+bottom_radius = 0.3
+height = 0.72
+radial_segments = 10
+
+[sub_resource type="BoxShape3D" id="Shape_Stall"]
+size = Vector3(2.9, 2.4, 1.75)
+
+[node name="MarketStall" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("Shape_Stall")
+
+[node name="Counter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0.15)
+mesh = SubResource("Mesh_Counter")
+surface_material_override/0 = SubResource("Mat_StallWood")
+
+[node name="PostFL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.32, 1.18, 0.65)
+mesh = SubResource("Mesh_Post")
+surface_material_override/0 = SubResource("Mat_StallWood")
+
+[node name="PostFR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.32, 1.18, 0.65)
+mesh = SubResource("Mesh_Post")
+surface_material_override/0 = SubResource("Mat_StallWood")
+
+[node name="PostBL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.32, 1.28, -0.65)
+mesh = SubResource("Mesh_Post")
+surface_material_override/0 = SubResource("Mat_StallWood")
+
+[node name="PostBR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.32, 1.28, -0.65)
+mesh = SubResource("Mesh_Post")
+surface_material_override/0 = SubResource("Mat_StallWood")
+
+[node name="Canopy" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0, 2.38, 0)
+mesh = SubResource("Mesh_Canopy")
+surface_material_override/0 = SubResource("Mat_Cloth")
+
+[node name="CrateLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 1.13, 0.15)
+mesh = SubResource("Mesh_Crate")
+surface_material_override/0 = SubResource("Mat_GoodsGreen")
+
+[node name="CrateRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1.13, 0.15)
+mesh = SubResource("Mesh_Crate")
+surface_material_override/0 = SubResource("Mat_GoodsWarm")
+
+[node name="Barrel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0.36, 0.65)
+mesh = SubResource("Mesh_Barrel")
+surface_material_override/0 = SubResource("Mat_StallWood")

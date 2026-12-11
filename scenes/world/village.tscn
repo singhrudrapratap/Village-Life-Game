@@ -1,0 +1,411 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/props/village_house.tscn" id="1_house"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/village_shop.tscn" id="2_shop"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/market_stall.tscn" id="3_stall"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/village_tree.tscn" id="4_tree"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="5_inter"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_Mat"]
+sky_top_color = Color(0.38, 0.58, 0.82, 1)
+sky_horizon_color = Color(0.76, 0.84, 0.88, 1)
+ground_bottom_color = Color(0.24, 0.29, 0.22, 1)
+ground_horizon_color = Color(0.62, 0.7, 0.64, 1)
+
+[sub_resource type="Sky" id="Sky_Main"]
+sky_material = SubResource("Sky_Mat")
+
+[sub_resource type="Environment" id="Env_Village"]
+background_mode = 2
+sky = SubResource("Sky_Main")
+ambient_light_source = 3
+ambient_light_color = Color(0.72, 0.78, 0.76, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.76, 0.83, 0.84, 1)
+fog_density = 0.0045
+
+[sub_resource type="StandardMaterial3D" id="Mat_Grass"]
+albedo_color = Color(0.29, 0.43, 0.22, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_DirtRoad"]
+albedo_color = Color(0.49, 0.41, 0.31, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="Mat_CobbleSquare"]
+albedo_color = Color(0.56, 0.54, 0.49, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_StoneLandmark"]
+albedo_color = Color(0.47, 0.47, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_Water"]
+albedo_color = Color(0.18, 0.44, 0.58, 1)
+roughness = 0.2
+
+[sub_resource type="StandardMaterial3D" id="Mat_WoodLandmark"]
+albedo_color = Color(0.4, 0.27, 0.16, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_Paper"]
+albedo_color = Color(0.88, 0.84, 0.72, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_WaystoneRune"]
+albedo_color = Color(0.32, 0.72, 0.78, 1)
+emission_enabled = true
+emission = Color(0.22, 0.62, 0.7, 1)
+emission_energy_multiplier = 0.85
+
+[sub_resource type="BoxMesh" id="Mesh_Ground"]
+size = Vector3(82, 0.4, 82)
+
+[sub_resource type="BoxShape3D" id="Shape_Ground"]
+size = Vector3(82, 0.4, 82)
+
+[sub_resource type="BoxMesh" id="Mesh_RoadNS"]
+size = Vector3(4.6, 0.04, 68)
+
+[sub_resource type="BoxMesh" id="Mesh_RoadEW"]
+size = Vector3(68, 0.04, 4.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Square"]
+size = Vector3(14.5, 0.05, 14.5)
+
+[sub_resource type="BoxShape3D" id="Shape_BoundaryNS"]
+size = Vector3(80, 4, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_BoundaryEW"]
+size = Vector3(1, 4, 80)
+
+[sub_resource type="CylinderMesh" id="Mesh_WellBase"]
+top_radius = 0.95
+bottom_radius = 1.05
+height = 0.9
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Mesh_WellWater"]
+top_radius = 0.72
+bottom_radius = 0.72
+height = 0.1
+radial_segments = 12
+
+[sub_resource type="CylinderShape3D" id="Shape_Well"]
+radius = 1.05
+height = 2.0
+
+[sub_resource type="SphereShape3D" id="Shape_InteractSpot"]
+radius = 1.6
+
+[sub_resource type="BoxMesh" id="Mesh_PostTall"]
+size = Vector3(0.16, 2.0, 0.16)
+
+[sub_resource type="BoxMesh" id="Mesh_BoardPanel"]
+size = Vector3(1.8, 1.15, 0.14)
+
+[sub_resource type="BoxShape3D" id="Shape_Board"]
+size = Vector3(1.9, 2.0, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_WaystoneBody"]
+size = Vector3(1.1, 3.0, 1.1)
+
+[sub_resource type="BoxMesh" id="Mesh_WaystoneCore"]
+size = Vector3(0.45, 0.65, 1.18)
+
+[sub_resource type="BoxShape3D" id="Shape_Waystone"]
+size = Vector3(1.2, 3.2, 1.2)
+
+[sub_resource type="BoxMesh" id="Mesh_FenceRail"]
+size = Vector3(76, 0.16, 0.14)
+
+[node name="Village" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_Village")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 18, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.25
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 55.0
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 8.5)
+
+[node name="Terrain" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="Terrain"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+shape = SubResource("Shape_Ground")
+
+[node name="GroundMesh" type="MeshInstance3D" parent="Terrain/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("Mesh_Ground")
+surface_material_override/0 = SubResource("Mat_Grass")
+
+[node name="RoadNS" type="MeshInstance3D" parent="Terrain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
+mesh = SubResource("Mesh_RoadNS")
+surface_material_override/0 = SubResource("Mat_DirtRoad")
+
+[node name="RoadEW" type="MeshInstance3D" parent="Terrain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, -2.0)
+mesh = SubResource("Mesh_RoadEW")
+surface_material_override/0 = SubResource("Mat_DirtRoad")
+
+[node name="TownSquare" type="MeshInstance3D" parent="Terrain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -2.0)
+mesh = SubResource("Mesh_Square")
+surface_material_override/0 = SubResource("Mat_CobbleSquare")
+
+[node name="Boundaries" type="StaticBody3D" parent="Terrain"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="NorthWall" type="CollisionShape3D" parent="Terrain/Boundaries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -38.5)
+shape = SubResource("Shape_BoundaryNS")
+
+[node name="SouthWall" type="CollisionShape3D" parent="Terrain/Boundaries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 38.5)
+shape = SubResource("Shape_BoundaryNS")
+
+[node name="WestWall" type="CollisionShape3D" parent="Terrain/Boundaries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.5, 2, 0)
+shape = SubResource("Shape_BoundaryEW")
+
+[node name="EastWall" type="CollisionShape3D" parent="Terrain/Boundaries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 2, 0)
+shape = SubResource("Shape_BoundaryEW")
+
+[node name="FenceNorth" type="MeshInstance3D" parent="Terrain/Boundaries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -38)
+mesh = SubResource("Mesh_FenceRail")
+surface_material_override/0 = SubResource("Mat_WoodLandmark")
+
+[node name="FenceSouth" type="MeshInstance3D" parent="Terrain/Boundaries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 38)
+mesh = SubResource("Mesh_FenceRail")
+surface_material_override/0 = SubResource("Mat_WoodLandmark")
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="GeneralStore" parent="Buildings" instance=ExtResource("2_shop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, -10.5)
+
+[node name="GeneralStoreInteract" type="Area3D" parent="Buildings/GeneralStore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.9, 3.2)
+script = ExtResource("5_inter")
+interactable_id = "general_store"
+display_name = "Oakwood General Store"
+action_verb = "Visit"
+description_text = "Supplies, lanterns, and travel provisions. Shopkeeper dialogue arrives in Phase 3."
+interaction_category = "shop"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/GeneralStore/GeneralStoreInteract"]
+shape = SubResource("Shape_InteractSpot")
+
+[node name="BakeryShop" parent="Buildings" instance=ExtResource("2_shop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -10.5)
+
+[node name="BakeryInteract" type="Area3D" parent="Buildings/BakeryShop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.9, 3.2)
+script = ExtResource("5_inter")
+interactable_id = "village_bakery"
+display_name = "Hearthstone Bakery"
+action_verb = "Visit"
+description_text = "Warm bread and spiced pies cool on the sill. Full merchant quests arrive in Phase 3."
+interaction_category = "shop"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Buildings/BakeryShop/BakeryInteract"]
+shape = SubResource("Shape_InteractSpot")
+
+[node name="HouseNW" parent="Buildings" instance=ExtResource("1_house")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 0, -10.5)
+
+[node name="HouseNE" parent="Buildings" instance=ExtResource("1_house")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, -10.5)
+
+[node name="HouseSW" parent="Buildings" instance=ExtResource("1_house")]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, -9.5, 0, 11.5)
+
+[node name="HouseSE" parent="Buildings" instance=ExtResource("1_house")]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, 10.5, 0, 13.5)
+
+[node name="HouseFarWest" parent="Buildings" instance=ExtResource("1_house")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, -20.0, 0, 8.5)
+
+[node name="Market" type="Node3D" parent="."]
+
+[node name="MarketStall1" parent="Market" instance=ExtResource("3_stall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 0, 3.0)
+
+[node name="MarketStall2" parent="Market" instance=ExtResource("3_stall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 0, 3.0)
+
+[node name="MarketStall3" parent="Market" instance=ExtResource("3_stall")]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 19.6, 0, 3.6)
+
+[node name="MarketInteract" type="Area3D" parent="Market"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 0.9, 4.4)
+script = ExtResource("5_inter")
+interactable_id = "market_plaza"
+display_name = "Village Market Stalls"
+action_verb = "Browse"
+description_text = "Fresh apples, grain sacks, and local crafts fill the market stalls."
+interaction_category = "market"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Market/MarketInteract"]
+shape = SubResource("Shape_InteractSpot")
+
+[node name="Landmarks" type="Node3D" parent="."]
+
+[node name="VillageWell" type="StaticBody3D" parent="Landmarks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, -2.0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/VillageWell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("Shape_Well")
+
+[node name="StoneRing" type="MeshInstance3D" parent="Landmarks/VillageWell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("Mesh_WellBase")
+surface_material_override/0 = SubResource("Mat_StoneLandmark")
+
+[node name="WaterSurface" type="MeshInstance3D" parent="Landmarks/VillageWell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+mesh = SubResource("Mesh_WellWater")
+surface_material_override/0 = SubResource("Mat_Water")
+
+[node name="WellInteract" type="Area3D" parent="Landmarks/VillageWell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+script = ExtResource("5_inter")
+interactable_id = "village_well"
+display_name = "Old Stone Well"
+action_verb = "Inspect"
+description_text = "Cool spring water from the northern hills feeds the heart of Oakwood Village."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/VillageWell/WellInteract"]
+shape = SubResource("Shape_InteractSpot")
+
+[node name="NoticeBoard" type="StaticBody3D" parent="Landmarks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 2.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/NoticeBoard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("Shape_Board")
+
+[node name="PostLeft" type="MeshInstance3D" parent="Landmarks/NoticeBoard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 1.0, 0)
+mesh = SubResource("Mesh_PostTall")
+surface_material_override/0 = SubResource("Mat_WoodLandmark")
+
+[node name="PostRight" type="MeshInstance3D" parent="Landmarks/NoticeBoard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 1.0, 0)
+mesh = SubResource("Mesh_PostTall")
+surface_material_override/0 = SubResource("Mat_WoodLandmark")
+
+[node name="BoardFrame" type="MeshInstance3D" parent="Landmarks/NoticeBoard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+mesh = SubResource("Mesh_BoardPanel")
+surface_material_override/0 = SubResource("Mat_Paper")
+
+[node name="BoardInteract" type="Area3D" parent="Landmarks/NoticeBoard"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.6)
+script = ExtResource("5_inter")
+interactable_id = "notice_board"
+display_name = "Village Notice Board"
+action_verb = "Read"
+description_text = "Posted notices mention forest herbs, mountain trails, and an old camp by the lake."
+interaction_category = "board"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/NoticeBoard/BoardInteract"]
+shape = SubResource("Shape_InteractSpot")
+
+[node name="TravelWaystone" type="StaticBody3D" parent="Landmarks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -25.0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/TravelWaystone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("Shape_Waystone")
+
+[node name="Obelisk" type="MeshInstance3D" parent="Landmarks/TravelWaystone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("Mesh_WaystoneBody")
+surface_material_override/0 = SubResource("Mat_StoneLandmark")
+
+[node name="RuneCore" type="MeshInstance3D" parent="Landmarks/TravelWaystone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+mesh = SubResource("Mesh_WaystoneCore")
+surface_material_override/0 = SubResource("Mat_WaystoneRune")
+
+[node name="WaystoneInteract" type="Area3D" parent="Landmarks/TravelWaystone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.9)
+script = ExtResource("5_inter")
+interactable_id = "travel_waystone"
+display_name = "Oakwood Waystone"
+action_verb = "Touch"
+description_text = "Fast-travel waypoint linking Oakwood Village to Forest, Mountain, and Lake (Phase 4)."
+interaction_category = "waypoint"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/TravelWaystone/WaystoneInteract"]
+shape = SubResource("Shape_InteractSpot")
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="Tree01" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -18.5)
+
+[node name="Tree02" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 7.0, 0, -19.0)
+
+[node name="Tree03" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, -16.5, 0, -18.0)
+
+[node name="Tree04" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 17.5, 0, -18.5)
+
+[node name="Tree05" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.5, 0, -12.0)
+
+[node name="Tree06" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -28.0, 0, 3.0)
+
+[node name="Tree07" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, -27.0, 0, 17.0)
+
+[node name="Tree08" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -14.5, 0, 21.5)
+
+[node name="Tree09" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 22.0)
+
+[node name="Tree10" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 6.0, 0, 22.5)
+
+[node name="Tree11" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 19.0, 0, 20.5)
+
+[node name="Tree12" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, 11.5)
+
+[node name="Tree13" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 28.5, 0, -5.5)
+
+[node name="Tree14" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, 28.0, 0, -18.0)
+
+[node name="Tree15" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -9.5, 0, -28.5)
+
+[node name="Tree16" parent="Trees" instance=ExtResource("4_tree")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 9.5, 0, -28.5)

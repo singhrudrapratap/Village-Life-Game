@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/camera/top_down_camera.gd" id="1_cam"]
+
+[node name="TopDownCameraRig" type="Node3D"]
+script = ExtResource("1_cam")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.642788, 0.766044, 0, -0.766044, 0.642788, 2.4, 12.2, 10.6)
+fov = 48.0
+near = 0.2
+far = 140.0
