@@ -9,6 +9,8 @@ class_name VillageFoliage
 @export var rock_count: int = 56
 @export var scatter_half_extent: float = 35.5
 @export var deterministic_seed: int = 20261211
+@export var use_village_exclusions: bool = true
+@export var extra_exclusions: Array[Rect2] = []
 
 # Exclusion rectangles (x_min, z_min, x_max, z_max) for roads, square, and buildings.
 var _exclusions: Array[Rect2] = [
@@ -140,7 +142,11 @@ func _create_multimesh_batch(
 
 func _is_excluded(x: float, z: float) -> bool:
 	var pt := Vector2(x, z)
-	for rect in _exclusions:
+	if use_village_exclusions:
+		for rect in _exclusions:
+			if rect.has_point(pt):
+				return true
+	for rect in extra_exclusions:
 		if rect.has_point(pt):
 			return true
 	return false

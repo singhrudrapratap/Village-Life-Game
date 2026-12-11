@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="5_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_ui.tscn" id="6_dlg"]
 [ext_resource type="PackedScene" path="res://scenes/ui/quest_log_ui.tscn" id="7_qlog"]
+[ext_resource type="PackedScene" path="res://scenes/ui/teleport_menu_ui.tscn" id="8_tmenu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/transition_overlay.tscn" id="9_trans"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -25,3 +27,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 8.5)
 [node name="DialogueUI" parent="." instance=ExtResource("6_dlg")]
 
 [node name="QuestLogUI" parent="." instance=ExtResource("7_qlog")]
+
+[node name="TeleportMenuUI" parent="." instance=ExtResource("8_tmenu")]
+
+[node name="TransitionOverlay" parent="." instance=ExtResource("9_trans")]

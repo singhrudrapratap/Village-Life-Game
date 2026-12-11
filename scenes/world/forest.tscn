@@ -1,0 +1,389 @@
+[gd_scene load_steps=32 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/props/village_tree.tscn" id="1_tree"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/village_pine.tscn" id="2_pine"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/village_bench.tscn" id="3_bench"]
+[ext_resource type="PackedScene" path="res://scenes/world/props/wooden_cart.tscn" id="4_cart"]
+[ext_resource type="Script" path="res://scripts/world/day_night_cycle.gd" id="5_daynight"]
+[ext_resource type="Script" path="res://scripts/world/village_foliage.gd" id="6_foliage"]
+[ext_resource type="Script" path="res://scripts/world/interactable.gd" id="7_inter"]
+[ext_resource type="Script" path="res://scripts/world/waystone_interact.gd" id="8_waystone"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_Mat"]
+sky_top_color = Color(0.32, 0.54, 0.72, 1)
+sky_horizon_color = Color(0.68, 0.79, 0.78, 1)
+ground_bottom_color = Color(0.18, 0.26, 0.18, 1)
+ground_horizon_color = Color(0.54, 0.65, 0.58, 1)
+
+[sub_resource type="Sky" id="Sky_Forest"]
+sky_material = SubResource("Sky_Mat")
+
+[sub_resource type="Environment" id="Env_Forest"]
+background_mode = 2
+sky = SubResource("Sky_Forest")
+ambient_light_source = 3
+ambient_light_color = Color(0.62, 0.74, 0.66, 1)
+ambient_light_energy = 0.52
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.66, 0.78, 0.72, 1)
+fog_density = 0.0075
+
+[sub_resource type="StandardMaterial3D" id="Mat_ForestFloor"]
+albedo_color = Color(0.22, 0.37, 0.17, 1)
+roughness = 0.96
+
+[sub_resource type="StandardMaterial3D" id="Mat_ForestTrail"]
+albedo_color = Color(0.42, 0.34, 0.24, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="Mat_Rock"]
+albedo_color = Color(0.42, 0.43, 0.42, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_WaterFall"]
+albedo_color = Color(0.28, 0.62, 0.78, 1)
+emission_enabled = true
+emission = Color(0.14, 0.38, 0.52, 1)
+emission_energy_multiplier = 0.45
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="Mat_CampCanvas"]
+albedo_color = Color(0.68, 0.58, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wood"]
+albedo_color = Color(0.36, 0.24, 0.15, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_Ember"]
+albedo_color = Color(0.98, 0.56, 0.2, 1)
+emission_enabled = true
+emission = Color(0.95, 0.42, 0.12, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_WaystoneRune"]
+albedo_color = Color(0.32, 0.78, 0.64, 1)
+emission_enabled = true
+emission = Color(0.22, 0.66, 0.52, 1)
+emission_energy_multiplier = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Ground"]
+size = Vector3(84, 0.4, 84)
+
+[sub_resource type="BoxShape3D" id="Shape_Ground"]
+size = Vector3(84, 0.4, 84)
+
+[sub_resource type="BoxMesh" id="Mesh_TrailMain"]
+size = Vector3(4.0, 0.04, 48.0)
+
+[sub_resource type="BoxShape3D" id="Shape_TrailMain"]
+size = Vector3(4.0, 0.2, 48.0)
+
+[sub_resource type="BoxMesh" id="Mesh_TrailCamp"]
+size = Vector3(14.0, 0.04, 3.2)
+
+[sub_resource type="BoxShape3D" id="Shape_BoundaryNS"]
+size = Vector3(80, 4, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_BoundaryEW"]
+size = Vector3(1, 4, 80)
+
+[sub_resource type="BoxMesh" id="Mesh_Cliff"]
+size = Vector3(18.0, 9.0, 8.0)
+
+[sub_resource type="BoxShape3D" id="Shape_Cliff"]
+size = Vector3(18.0, 9.0, 8.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Cascade"]
+size = Vector3(3.6, 8.2, 0.9)
+
+[sub_resource type="CylinderMesh" id="Mesh_Pool"]
+top_radius = 6.2
+bottom_radius = 6.5
+height = 0.14
+radial_segments = 16
+
+[sub_resource type="CylinderShape3D" id="Shape_Pool"]
+radius = 6.2
+height = 2.0
+
+[sub_resource type="PrismMesh" id="Mesh_Tent"]
+left_to_right = 0.5
+size = Vector3(3.2, 2.0, 3.8)
+
+[sub_resource type="BoxShape3D" id="Shape_Tent"]
+size = Vector3(3.2, 2.0, 3.8)
+
+[sub_resource type="CylinderMesh" id="Mesh_Campfire"]
+top_radius = 0.55
+bottom_radius = 0.7
+height = 0.26
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="Mesh_WaystoneBody"]
+size = Vector3(1.1, 3.0, 1.1)
+
+[sub_resource type="BoxMesh" id="Mesh_WaystoneCore"]
+size = Vector3(0.45, 0.65, 1.18)
+
+[sub_resource type="BoxShape3D" id="Shape_Waystone"]
+size = Vector3(1.2, 3.2, 1.2)
+
+[sub_resource type="SphereShape3D" id="Shape_InteractSpot"]
+radius = 2.1
+
+[node name="Forest" type="Node3D"]
+metadata/bounds = AABB(-34, -5, -34, 68, 20, 68)
+
+[node name="DayNightCycle" type="Node" parent="."]
+script = ExtResource("5_daynight")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_Forest")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 18, 0)
+light_color = Color(0.95, 0.98, 0.9, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 55.0
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 20.0)
+
+[node name="Terrain" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="Terrain"]
+collision_layer = 1
+collision_mask = 1
+metadata/surface_type = "grass"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+shape = SubResource("Shape_Ground")
+
+[node name="GroundMesh" type="MeshInstance3D" parent="Terrain/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("Mesh_Ground")
+surface_material_override/0 = SubResource("Mat_ForestFloor")
+
+[node name="TrailNorthSouth" type="MeshInstance3D" parent="Terrain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 5.0)
+mesh = SubResource("Mesh_TrailMain")
+surface_material_override/0 = SubResource("Mat_ForestTrail")
+
+[node name="TrailSurface" type="Area3D" parent="Terrain/TrailNorthSouth"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+metadata/surface_type = "dirt"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/TrailNorthSouth/TrailSurface"]
+shape = SubResource("Shape_TrailMain")
+
+[node name="TrailToCamp" type="MeshInstance3D" parent="Terrain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.006, 4.0)
+mesh = SubResource("Mesh_TrailCamp")
+surface_material_override/0 = SubResource("Mat_ForestTrail")
+
+[node name="Boundaries" type="StaticBody3D" parent="Terrain"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="NorthWall" type="CollisionShape3D" parent="Terrain/Boundaries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -38.5)
+shape = SubResource("Shape_BoundaryNS")
+
+[node name="SouthWall" type="CollisionShape3D" parent="Terrain/Boundaries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 38.5)
+shape = SubResource("Shape_BoundaryNS")
+
+[node name="WestWall" type="CollisionShape3D" parent="Terrain/Boundaries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.5, 2, 0)
+shape = SubResource("Shape_BoundaryEW")
+
+[node name="EastWall" type="CollisionShape3D" parent="Terrain/Boundaries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 2, 0)
+shape = SubResource("Shape_BoundaryEW")
+
+[node name="Landmarks" type="Node3D" parent="."]
+
+[node name="TravelWaystone" type="StaticBody3D" parent="Landmarks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, 22.8)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/TravelWaystone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("Shape_Waystone")
+
+[node name="Obelisk" type="MeshInstance3D" parent="Landmarks/TravelWaystone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("Mesh_WaystoneBody")
+surface_material_override/0 = SubResource("Mat_Rock")
+
+[node name="RuneCore" type="MeshInstance3D" parent="Landmarks/TravelWaystone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+mesh = SubResource("Mesh_WaystoneCore")
+surface_material_override/0 = SubResource("Mat_WaystoneRune")
+
+[node name="WaystoneInteract" type="Area3D" parent="Landmarks/TravelWaystone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.0, -0.8)
+script = ExtResource("8_waystone")
+interactable_id = "forest_waystone"
+display_name = "Forest Waystone (Travel)"
+action_verb = "Use"
+description_text = "Open the Waystone Travel Menu to return to Oakwood Village or visit another region."
+interaction_category = "waypoint"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/TravelWaystone/WaystoneInteract"]
+shape = SubResource("Shape_InteractSpot")
+
+[node name="WaterfallCliff" type="StaticBody3D" parent="Landmarks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -25.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/WaterfallCliff"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+shape = SubResource("Shape_Cliff")
+
+[node name="CliffMesh" type="MeshInstance3D" parent="Landmarks/WaterfallCliff"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+mesh = SubResource("Mesh_Cliff")
+surface_material_override/0 = SubResource("Mat_Rock")
+
+[node name="WaterfallStream" type="MeshInstance3D" parent="Landmarks/WaterfallCliff"]
+transform = Transform3D(1, 0, 0, 0, 0.996195, 0.0871557, 0, -0.0871557, 0.996195, 0, 4.2, 4.0)
+mesh = SubResource("Mesh_Cascade")
+surface_material_override/0 = SubResource("Mat_WaterFall")
+
+[node name="WaterfallPool" type="StaticBody3D" parent="Landmarks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -18.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/WaterfallPool"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("Shape_Pool")
+
+[node name="PoolMesh" type="MeshInstance3D" parent="Landmarks/WaterfallPool"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("Mesh_Pool")
+surface_material_override/0 = SubResource("Mat_WaterFall")
+
+[node name="WaterfallInteract" type="Area3D" parent="Landmarks/WaterfallPool"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 6.2)
+script = ExtResource("7_inter")
+interactable_id = "forest_waterfall"
+display_name = "Whispering Waterfall"
+action_verb = "Admire"
+description_text = "Clear alpine meltwater tumbles down mossy granite into a cool forest pool."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/WaterfallPool/WaterfallInteract"]
+shape = SubResource("Shape_InteractSpot")
+
+[node name="RangerCamp" type="Node3D" parent="Landmarks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.0, 0, 4.0)
+
+[node name="Tent" type="StaticBody3D" parent="Landmarks/RangerCamp"]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 2.2, 0, -2.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/RangerCamp/Tent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("Shape_Tent")
+
+[node name="TentMesh" type="MeshInstance3D" parent="Landmarks/RangerCamp/Tent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+mesh = SubResource("Mesh_Tent")
+surface_material_override/0 = SubResource("Mat_CampCanvas")
+
+[node name="Campfire" type="MeshInstance3D" parent="Landmarks/RangerCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+mesh = SubResource("Mesh_Campfire")
+surface_material_override/0 = SubResource("Mat_Ember")
+
+[node name="Bench" parent="Landmarks/RangerCamp" instance=ExtResource("3_bench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.2)
+
+[node name="Cart" parent="Landmarks/RangerCamp" instance=ExtResource("4_cart")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -2.8, 0, -3.2)
+
+[node name="CampInteract" type="Area3D" parent="Landmarks/RangerCamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.5)
+script = ExtResource("7_inter")
+interactable_id = "forest_ranger_camp"
+display_name = "Forest Ranger Camp"
+action_verb = "Inspect"
+description_text = "A cozy woodland outpost with maps of the eastern timber trails and medicinal herbs."
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/RangerCamp/CampInteract"]
+shape = SubResource("Shape_InteractSpot")
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="Tree01" parent="Trees" instance=ExtResource("1_tree")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -6.5, 0, 18.0)
+
+[node name="Tree02" parent="Trees" instance=ExtResource("2_pine")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 6.2, 0, 17.5)
+
+[node name="Tree03" parent="Trees" instance=ExtResource("2_pine")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -8.5, 0, 10.5)
+
+[node name="Tree04" parent="Trees" instance=ExtResource("1_tree")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 7.2, 0, 10.0)
+
+[node name="Tree05" parent="Trees" instance=ExtResource("1_tree")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -7.5, 0, 2.0)
+
+[node name="Tree06" parent="Trees" instance=ExtResource("2_pine")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -15.5, 0, 14.0)
+
+[node name="Tree07" parent="Trees" instance=ExtResource("2_pine")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -18.5, 0, 4.0)
+
+[node name="Tree08" parent="Trees" instance=ExtResource("1_tree")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -16.0, 0, -6.5)
+
+[node name="Tree09" parent="Trees" instance=ExtResource("2_pine")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -10.5, 0, -14.0)
+
+[node name="Tree10" parent="Trees" instance=ExtResource("1_tree")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 10.5, 0, -13.5)
+
+[node name="Tree11" parent="Trees" instance=ExtResource("2_pine")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 17.5, 0, -7.5)
+
+[node name="Tree12" parent="Trees" instance=ExtResource("1_tree")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 22.0, 0, 8.5)
+
+[node name="Tree13" parent="Trees" instance=ExtResource("2_pine")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 18.5, 0, 18.5)
+
+[node name="Tree14" parent="Trees" instance=ExtResource("1_tree")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -24.5, 0, -18.5)
+
+[node name="Tree15" parent="Trees" instance=ExtResource("2_pine")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 25.5, 0, -18.0)
+
+[node name="Tree16" parent="Trees" instance=ExtResource("2_pine")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -26.0, 0, 22.5)
+
+[node name="Tree17" parent="Trees" instance=ExtResource("1_tree")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 26.5, 0, 24.0)
+
+[node name="Tree18" parent="Trees" instance=ExtResource("2_pine")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -13.5, 0, -25.0)
+
+[node name="Tree19" parent="Trees" instance=ExtResource("2_pine")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 13.5, 0, -25.0)
+
+[node name="Tree20" parent="Trees" instance=ExtResource("1_tree")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -27.5, 0, -4.0)
+
+[node name="FoliageMultiMesh" type="Node3D" parent="."]
+script = ExtResource("6_foliage")
+grass_count = 240
+shrub_count = 60
+flower_count = 70
+rock_count = 65
+deterministic_seed = 40411
+use_village_exclusions = false
+extra_exclusions = Array[Rect2]([Rect2(-3.5, -28, 7, 56), Rect2(7, -1, 13, 10), Rect2(-7, -25, 14, 13)])

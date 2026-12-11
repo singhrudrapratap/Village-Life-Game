@@ -323,6 +323,71 @@ func _run_tests() -> void:
 	_assert(GameState.gold == gold_before and GameState.xp == xp_before, "Phase 3 Load restores gold and XP")
 	_assert(QuestManager.get_quest_status("welcome_oakwood") == "completed", "Phase 3 Load restores completed quests")
 	_assert(QuestManager.get_quest_status("well_inspection") == "ready_to_turn_in", "Phase 3 Load restores active quests")
+
+	# 10e. Phase 4: Teleport Menu, Fade Transitions, Forest/Mountain/Lake, Bidirectional Return & Cross-Region Save/Load
+	var tp_mgr := get_tree().root.get_node_or_null("TeleportManager")
+	var tp_menu := main_instance.get_node_or_null("TeleportMenuUI") as TeleportMenuUI
+	var trans_overlay := main_instance.get_node_or_null("TransitionOverlay") as TransitionOverlay
+	_assert(tp_mgr != null and tp_menu != null and trans_overlay != null, "TeleportManager, TeleportMenuUI, and TransitionOverlay exist")
+	_assert(TeleportManager.get_destinations().size() == 4, "Travel menu provides 4 destinations (Village, Forest, Mountain, Lake)")
+
+	# Trigger Village Waystone interaction -> records discovery and opens Travel Menu
+	var village_waystone := main_instance.get_node_or_null("WorldContainer/Village/Landmarks/TravelWaystone/WaystoneInteract")
+	_assert(village_waystone != null, "Village TravelWaystone interactable exists")
+	if village_waystone != null:
+		village_waystone.call("interact", player)
+		await _step_frames(2)
+		_assert(tp_menu.get_node("Overlay").visible == true, "Waystone interaction opens TeleportMenuUI")
+		_assert(GameState.inspected_interactables.has("travel_waystone"), "Waystone interaction records discovery")
+		tp_menu.close()
+
+	# Travel Village -> Forest (with fade transition & threaded load)
+	var pre_travel_gold := GameState.gold
+	var pre_travel_xp := GameState.xp
+	_assert(TeleportManager.travel_to("forest"), "TeleportManager starts travel to Forest")
+	await _wait_until_not_traveling()
+	_assert(GameState.current_location_id == "forest", "Current location updated to 'forest'")
+	_assert(main_instance.get_node_or_null("WorldContainer/Forest") != null, "Forest scene loaded in WorldContainer")
+	_assert(absf(player.global_position.z - 20.0) < 0.5, "Player spawned at Forest PlayerSpawn (z=%.2f)" % player.global_position.z)
+	_assert(GameState.gold == pre_travel_gold and GameState.xp == pre_travel_xp, "Travel preserved gold and XP")
+	_assert(GameState.collected_items.has("Traveler's Token"), "Travel preserved collected items")
+	_assert(QuestManager.get_quest_status("welcome_oakwood") == "completed" and QuestManager.get_quest_status("well_inspection") == "ready_to_turn_in", "Travel preserved quest states")
+
+	# Travel Forest -> Mountain
+	_assert(TeleportManager.travel_to("mountain"), "TeleportManager starts travel to Mountain")
+	await _wait_until_not_traveling()
+	_assert(GameState.current_location_id == "mountain", "Current location updated to 'mountain'")
+	_assert(main_instance.get_node_or_null("WorldContainer/Mountain") != null, "Mountain scene loaded in WorldContainer")
+	_assert(absf(player.global_position.z - 22.0) < 0.5, "Player spawned at Mountain PlayerSpawn")
+
+	# Travel Mountain -> Lake
+	_assert(TeleportManager.travel_to("lake"), "TeleportManager starts travel to Lake")
+	await _wait_until_not_traveling()
+	_assert(GameState.current_location_id == "lake", "Current location updated to 'lake'")
+	_assert(main_instance.get_node_or_null("WorldContainer/Lake") != null, "Lake scene loaded in WorldContainer")
+	_assert(absf(player.global_position.z - 20.0) < 0.5, "Player spawned at Lake PlayerSpawn")
+
+	# Return Lake -> Village (bidirectional return)
+	_assert(TeleportManager.travel_to("village"), "TeleportManager returns to Village from Lake")
+	await _wait_until_not_traveling()
+	_assert(GameState.current_location_id == "village", "Returned to 'village'")
+	_assert(main_instance.get_node_or_null("WorldContainer/Village") != null, "Village scene reloaded cleanly")
+
+	# Cross-region Save in Mountain -> travel to Village -> Load restores Mountain & position
+	_assert(TeleportManager.travel_to("mountain", null, null, true), "Instant travel to Mountain for save test")
+	await _step_frames(3)
+	player.global_position = Vector3(3.5, 0.1, 14.0)
+	player.set_stamina(55.0)
+	_assert(GameState.save_game(TEMP_SAVE_PATH), "Saved progress while inside Mountain")
+	_assert(TeleportManager.travel_to("village", null, null, true), "Returned to Village before loading Mountain save")
+	await _step_frames(3)
+	_assert(GameState.load_game(TEMP_SAVE_PATH), "Load game from Village restores Mountain save")
+	var loaded_stamina := player.current_stamina
+	await _step_frames(3)
+	_assert(GameState.current_location_id == "mountain", "Cross-region Load restored location 'mountain'")
+	_assert(absf(player.global_position.x - 3.5) < 0.1 and absf(player.global_position.z - 14.0) < 0.1, "Cross-region Load restored Mountain position")
+	_assert(absf(loaded_stamina - 55.0) < 0.1, "Cross-region Load restored stamina (got %.1f)" % loaded_stamina)
+
 	if FileAccess.file_exists(TEMP_SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_SAVE_PATH))
 
@@ -333,6 +398,14 @@ func _run_tests() -> void:
 	_assert(get_tree().paused == false and GameState.is_paused == false, "GameState resumes SceneTree cleanly")
 
 	_finish()
+
+
+func _wait_until_not_traveling() -> void:
+	var guard := 0
+	while TeleportManager.is_traveling and guard < 180:
+		guard += 1
+		await get_tree().process_frame
+	await _step_frames(3)
 
 
 func _count_interactables(node: Node) -> int:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=42 format=3]
+[gd_scene load_steps=43 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/props/village_house.tscn" id="1_house"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/village_shop.tscn" id="2_shop"]
@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/world/props/wooden_cart.tscn" id="12_cart"]
 [ext_resource type="Script" path="res://scripts/world/village_foliage.gd" id="13_foliage"]
 [ext_resource type="Script" path="res://scripts/world/village_npc_spawner.gd" id="14_npcspawn"]
+[ext_resource type="Script" path="res://scripts/world/waystone_interact.gd" id="15_waystone"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_Mat"]
 sky_top_color = Color(0.38, 0.58, 0.82, 1)
@@ -584,11 +585,11 @@ surface_material_override/0 = SubResource("Mat_WaystoneRune")
 
 [node name="WaystoneInteract" type="Area3D" parent="Landmarks/TravelWaystone"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.9)
-script = ExtResource("5_inter")
+script = ExtResource("15_waystone")
 interactable_id = "travel_waystone"
-display_name = "Oakwood Waystone"
-action_verb = "Touch"
-description_text = "Fast-travel waypoint linking Oakwood Village to Forest, Mountain, and Lake (Phase 4)."
+display_name = "Oakwood Waystone (Travel)"
+action_verb = "Use"
+description_text = "Fast-travel waypoint linking Oakwood Village to Forest, Mountain, and Lake."
 interaction_category = "waypoint"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Landmarks/TravelWaystone/WaystoneInteract"]

@@ -23,6 +23,7 @@ TimeManager="*res://scripts/autoload/time_manager.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 QuestManager="*res://scripts/autoload/quest_manager.gd"
 DialogueManager="*res://scripts/autoload/dialogue_manager.gd"
+TeleportManager="*res://scripts/autoload/teleport_manager.gd"
 
 [display]
 

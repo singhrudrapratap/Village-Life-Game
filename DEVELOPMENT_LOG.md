@@ -1,5 +1,28 @@
 # Development Log — Village Life: Open World
 
+## 2026-12-11 (Update 6) — Phase 4: Teleport & Travel System
+
+### Implemented Systems & Locations
+- **Teleport Manager & Async Loading (`scripts/autoload/teleport_manager.gd`, `scenes/ui/transition_overlay.tscn`, `scripts/ui/transition_overlay.gd`):**
+  - `TeleportManager` autoload manages the 4 destinations (`village`, `forest`, `mountain`, `lake`), async `ResourceLoader.load_threaded_request()` progress polling, and smooth fade-out/fade-in transitions via `TransitionOverlay`.
+  - Updated `scripts/main.gd` (`MainGame.load_world()`) to cleanly swap region scenes inside `WorldContainer`, clear stale interaction prompts, bind region `metadata/bounds` to `TopDownCameraRig`, and place the player at `PlayerSpawn` (or saved coordinates).
+- **Travel Menu & Waystones (`scenes/ui/teleport_menu_ui.tscn`, `scripts/ui/teleport_menu_ui.gd`, `scripts/world/waystone_interact.gd`):**
+  - Added `TeleportMenuUI` (accessible via any `TravelWaystone` with `E` or anywhere via `M`) displaying all 4 destinations, active location badge, and Travel buttons.
+  - Upgraded `TravelWaystone/WaystoneInteract` in `village.tscn` to `WaystoneInteract`, recording discovery (`"travel_waystone"`) and opening `TeleportMenuUI`.
+- **Separate Playable Destination Scenes (`scenes/world/`):**
+  - `forest.tscn` (`Whispering Forest`): Woodland dirt trail, 20 oak/pine trees, `MultiMeshInstance3D` foliage, `WaterfallCliff` & pool (`forest_waterfall`), `RangerCamp` (`forest_ranger_camp`), and return `TravelWaystone` (`forest_waystone`).
+  - `mountain.tscn` (`Highland Mountain`): Alpine gravel path, granite peaks with snow caps, `SummitOverlookBench` (`mountain_overlook`), `CaveEntrance` (`mountain_cave`), 10 alpine pines, `MultiMeshInstance3D` rock/grass scatter, and return `TravelWaystone` (`mountain_waystone`).
+  - `lake.tscn` (`Crystal Lake`): Sandy shore & expansive water plane with shoreline colliders, `FishingPier` (`lake_pier`), `LakesideCamp` (`lakeside_camp`), 8 shore trees, `MultiMeshInstance3D` scatter, and return `TravelWaystone` (`lake_waystone`).
+- **State Preservation & Cross-Region Save/Load (`scripts/autoload/game_state.gd`):**
+  - Player inventory (`collected_items`), `gold`, `xp`, active/completed quests, and `TimeManager` clock persist across all region transitions.
+  - `GameState.load_game()` now switches to the saved `location_id` scene if different from the active region before restoring saved position, rotation, and stamina.
+
+### Verification & Test Results
+- `Godot_v4.6.2-stable_win64_console.exe --headless --path . res://tests/smoke_test.tscn`: Passed **103/103** checks (`TEST_EXIT=0`), verifying Phase 1–3 features plus Waystone menu opening, fade/threaded travel (`Village -> Forest -> Mountain -> Lake -> Village`), state/quest/reward preservation across transitions, and cross-region save/load (`Mountain -> Village -> Load Mountain`).
+- `Godot_v4.6.2-stable_win64_console.exe --path . --quit-after 30`: Passed (`RENDER_EXIT=0`) on `Intel(R) HD Graphics 4600` (ANGLE OpenGL ES 3.0 Compatibility Renderer) with zero errors.
+
+---
+
 ## 2026-12-11 (Update 5) — Phase 3: NPC System, Dialogue, Voice & Quest System
 
 ### Implemented Systems & Content

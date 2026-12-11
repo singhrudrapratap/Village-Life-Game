@@ -48,8 +48,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if GameState.is_paused or GameState.in_dialogue:
-		if GameState.in_dialogue:
+	if GameState.is_movement_blocked():
+		if not GameState.is_paused:
 			velocity.x = 0.0
 			velocity.z = 0.0
 			_update_animation(0.0, false)
@@ -87,10 +87,16 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if GameState.is_paused or GameState.in_dialogue:
+	if GameState.is_movement_blocked():
 		return
 	if event.is_action_pressed("interact"):
 		trigger_interact()
+
+
+func clear_nearby_interactables() -> void:
+	_nearby_interactables.clear()
+	_active_interactable = null
+	GameState.set_interaction_prompt("")
 
 
 func trigger_interact() -> void:

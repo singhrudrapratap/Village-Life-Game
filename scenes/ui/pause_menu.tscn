@@ -72,7 +72,7 @@ text = "Load Progress"
 [node name="ResetButton" type="Button" parent="Overlay/CenterContainer/Panel/VBox"]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
-text = "Reset to Village Spawn"
+text = "Reset to Region Spawn"
 
 [node name="QuitButton" type="Button" parent="Overlay/CenterContainer/Panel/VBox"]
 custom_minimum_size = Vector2(0, 42)

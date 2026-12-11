@@ -59,14 +59,18 @@
 - [x] Verify Phase 3 via automated smoke tests (75/75 passing) and live Compatibility Renderer boot on Intel HD Graphics 4600
 - [~] Replace NPC placeholder meshes with Quaternius/KayKit/Vuena GLB models once downloaded into `assets/characters/npcs/`
 
-## Phase 4: Teleport System
-- [ ] Implement `TeleportManager` autoload with async `ResourceLoader.load_threaded_request()` and loading screen
-- [ ] Build Teleport Menu UI (`Village`, `Forest`, `Mountain`, `Lake`)
-- [ ] Connect `TravelWaystone` and preserve player progress across scene transitions
+## Phase 4: Teleport & Travel System (COMPLETE)
+- [x] Implement `TeleportManager` autoload (`scripts/autoload/teleport_manager.gd`) with async `ResourceLoader.load_threaded_request()` and loading progress
+- [x] Build `TransitionOverlay` (`scenes/ui/transition_overlay.tscn`) with smooth fade-out/fade-in and destination loading status
+- [x] Build `TeleportMenuUI` (`scenes/ui/teleport_menu_ui.tscn`, `M` key or Waystone) with all 4 destinations (`Village`, `Forest`, `Mountain`, `Lake`)
+- [x] Connect `WaystoneInteract` (`scripts/world/waystone_interact.gd`) in `village.tscn` and across all regions for bidirectional return to Village
+- [x] Build playable starter scenes for `forest.tscn`, `mountain.tscn`, and `lake.tscn` with `PlayerSpawn`, `metadata/bounds`, `DayNightCycle`, `MultiMeshInstance3D` scatter, and landmarks
+- [x] Preserve player items, gold, XP, quests, time, and cross-region JSON save/load (`GameState.load_game()` restores saved location scene + coordinates)
+- [x] Verify Phase 4 bidirectional travel & cross-region save/load via smoke tests (103/103 passing) and live Compatibility Renderer boot
 
-## Phase 5: Forest, Mountain & Lake Locations
-- [ ] Create `forest_east.tscn` / `forest_west.tscn` (`MultiMeshInstance3D` trees, grass, wildlife, waterfall, exploration objects)
-- [ ] Create `mountain_path.tscn` & `lake_district.tscn` (terrain, tileable lake, small camp, exploration areas)
+## Phase 5: Forest, Mountain & Lake Locations (Playable Foundations Built — Content Expansion Pending)
+- [~] Expand `forest.tscn` (dense/light zones, wildlife, expanded waterfall & exploration objects)
+- [~] Expand `mountain.tscn` & `lake.tscn` (deeper trails, wildlife, camp activities & exploration areas)
 
 ## Phase 6: Inventory, Save Polish & Weather
 - [ ] Inventory system (`InventoryManager` + grid UI)

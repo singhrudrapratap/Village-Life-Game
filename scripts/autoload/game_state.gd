@@ -21,6 +21,7 @@ var current_location_id: String = "village"
 var current_location_name: String = "Oakwood Village"
 var is_paused: bool = false
 var in_dialogue: bool = false
+var in_travel_menu: bool = false
 
 # Player stamina snapshot (Blocker 1 default: simple drain on run, restore on rest).
 var player_stamina: float = 100.0
@@ -78,6 +79,14 @@ func set_in_dialogue(active: bool) -> void:
 		return
 	in_dialogue = active
 	dialogue_state_changed.emit(active)
+
+
+func set_in_travel_menu(active: bool) -> void:
+	in_travel_menu = active
+
+
+func is_movement_blocked() -> bool:
+	return is_paused or in_dialogue or in_travel_menu
 
 
 func set_interaction_prompt(prompt_text: String) -> void:
@@ -183,10 +192,8 @@ func load_game(save_path: String = DEFAULT_SAVE_PATH) -> bool:
 	collected_items = (items_val as Dictionary).duplicate(true) if items_val is Dictionary else {}
 	rewards_changed.emit(gold, xp)
 
-	set_location(
-		str(data.get("location_id", "village")),
-		str(data.get("location_name", "Oakwood Village"))
-	)
+	var target_loc_id := str(data.get("location_id", "village"))
+	var target_loc_name := str(data.get("location_name", "Oakwood Village"))
 
 	var time_data: Variant = data.get("time", {})
 	if time_data is Dictionary:
@@ -196,17 +203,29 @@ func load_game(save_path: String = DEFAULT_SAVE_PATH) -> bool:
 	if quest_data is Dictionary:
 		QuestManager.load_save_data(quest_data as Dictionary)
 
-	var player := get_player()
-	if player != null:
-		var pos_val: Variant = data.get("player_position", [])
-		if pos_val is Array and (pos_val as Array).size() == 3:
-			var arr := pos_val as Array
-			player.global_position = Vector3(float(arr[0]), float(arr[1]), float(arr[2]))
-		player.rotation.y = float(data.get("player_rotation_y", 0.0))
-		if player.has_method("set_stamina"):
-			player.call("set_stamina", float(data.get("stamina", player_max_stamina)))
-		if "velocity" in player:
-			player.velocity = Vector3.ZERO
+	var saved_pos: Variant = null
+	var pos_val: Variant = data.get("player_position", [])
+	if pos_val is Array and (pos_val as Array).size() == 3:
+		var arr := pos_val as Array
+		saved_pos = Vector3(float(arr[0]), float(arr[1]), float(arr[2]))
+	var saved_rot_y := float(data.get("player_rotation_y", 0.0))
+	var saved_stamina := float(data.get("stamina", player_max_stamina))
+
+	if target_loc_id != current_location_id and TeleportManager.has_location(target_loc_id):
+		TeleportManager.travel_to(target_loc_id, saved_pos, saved_rot_y, true)
+	else:
+		set_location(target_loc_id, target_loc_name)
+		var player := get_player()
+		if player != null:
+			if saved_pos is Vector3:
+				player.global_position = saved_pos as Vector3
+			player.rotation.y = saved_rot_y
+			if "velocity" in player:
+				player.velocity = Vector3.ZERO
+
+	var player_after := get_player()
+	if player_after != null and player_after.has_method("set_stamina"):
+		player_after.call("set_stamina", saved_stamina)
 
 	state_loaded.emit()
 	return true
