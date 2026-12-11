@@ -1,0 +1,244 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud_controller.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="Style_Badge"]
+bg_color = Color(0.08, 0.1, 0.09, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 0.72, 0.62, 0.35)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="Style_Prompt"]
+bg_color = Color(0.09, 0.12, 0.1, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.88, 0.75, 0.42, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="Style_Toast"]
+bg_color = Color(0.11, 0.13, 0.12, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.54, 0.74, 0.58, 0.8)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="TopLeftBox" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="LocationLabel" type="Label" parent="MarginContainer/TopLeftBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.65)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 22
+text = "Oakwood Village"
+
+[node name="ExploredLabel" type="Label" parent="MarginContainer/TopLeftBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.87, 0.78, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 14
+text = "Landmarks Inspected: 0"
+
+[node name="TopRightBox" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ClockPanel" type="PanelContainer" parent="MarginContainer/TopRightBox"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_Badge")
+
+[node name="ClockLabel" type="Label" parent="MarginContainer/TopRightBox/ClockPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.91, 0.74, 1)
+theme_override_font_sizes/font_size = 14
+text = "Day 1  |  08:00 (Morning)"
+
+[node name="ControlsPanel" type="PanelContainer" parent="MarginContainer/TopRightBox"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_Badge")
+
+[node name="ControlsLabel" type="Label" parent="MarginContainer/TopRightBox/ControlsPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.92, 0.89, 1)
+theme_override_font_sizes/font_size = 13
+text = "WASD: Move   |   Shift: Run
+E: Interact   |   Scroll: Zoom
+Esc: Pause"
+
+[node name="BottomCenter" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -90.0
+offset_right = 220.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="PromptPanel" type="PanelContainer" parent="BottomCenter"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -22.0
+offset_right = 160.0
+offset_bottom = 22.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_Prompt")
+
+[node name="PromptLabel" type="Label" parent="BottomCenter/PromptPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.75, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+text = "[E] Inspect Object"
+
+[node name="BottomRight" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -230.0
+offset_top = -76.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="StaminaPanel" type="PanelContainer" parent="BottomRight"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_Badge")
+
+[node name="StaminaVBox" type="VBoxContainer" parent="BottomRight/StaminaPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="StaminaLabel" type="Label" parent="BottomRight/StaminaPanel/StaminaVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.92, 0.86, 1)
+theme_override_font_sizes/font_size = 12
+text = "Stamina"
+
+[node name="StaminaBar" type="ProgressBar" parent="BottomRight/StaminaPanel/StaminaVBox"]
+custom_minimum_size = Vector2(180, 12)
+layout_mode = 2
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="ToastAnchor" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 24.0
+offset_right = 260.0
+offset_bottom = 140.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="ToastPanel" type="PanelContainer" parent="ToastAnchor"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 86.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_Toast")
+
+[node name="ToastVBox" type="VBoxContainer" parent="ToastAnchor/ToastPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="ToastTitle" type="Label" parent="ToastAnchor/ToastPanel/ToastVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.87, 0.58, 1)
+theme_override_font_sizes/font_size = 16
+text = "Landmark"
+
+[node name="ToastBody" type="Label" parent="ToastAnchor/ToastPanel/ToastVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.92, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+text = "Details appear here."

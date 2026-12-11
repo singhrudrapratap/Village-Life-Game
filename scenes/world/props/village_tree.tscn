@@ -1,0 +1,77 @@
+[gd_scene load_steps=9 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Bark"]
+albedo_color = Color(0.32, 0.22, 0.14, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="Mat_LeavesMain"]
+albedo_color = Color(0.22, 0.42, 0.19, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_LeavesTop"]
+albedo_color = Color(0.28, 0.5, 0.23, 1)
+roughness = 0.86
+
+[sub_resource type="CylinderMesh" id="Mesh_Trunk"]
+top_radius = 0.2
+bottom_radius = 0.32
+height = 2.6
+radial_segments = 8
+
+[sub_resource type="SphereMesh" id="Mesh_CanopyLow"]
+radius = 1.65
+height = 2.1
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="Mesh_CanopySide"]
+radius = 1.25
+height = 1.65
+radial_segments = 9
+rings = 5
+
+[sub_resource type="SphereMesh" id="Mesh_CanopyTop"]
+radius = 1.15
+height = 1.5
+radial_segments = 9
+rings = 5
+
+[sub_resource type="CylinderShape3D" id="Shape_Trunk"]
+radius = 0.36
+height = 2.6
+
+[node name="VillageTree" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("Shape_Trunk")
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+visibility_range_end = 75.0
+visibility_range_end_margin = 10.0
+mesh = SubResource("Mesh_Trunk")
+surface_material_override/0 = SubResource("Mat_Bark")
+
+[node name="CanopyMain" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+visibility_range_end = 75.0
+visibility_range_end_margin = 10.0
+mesh = SubResource("Mesh_CanopyLow")
+surface_material_override/0 = SubResource("Mat_LeavesMain")
+
+[node name="CanopySide" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 3.05, 0.45)
+visibility_range_end = 75.0
+visibility_range_end_margin = 10.0
+mesh = SubResource("Mesh_CanopySide")
+surface_material_override/0 = SubResource("Mat_LeavesMain")
+
+[node name="CanopyTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 4.15, -0.25)
+visibility_range_end = 75.0
+visibility_range_end_margin = 10.0
+mesh = SubResource("Mesh_CanopyTop")
+surface_material_override/0 = SubResource("Mat_LeavesTop")

@@ -8,12 +8,13 @@
 ---
 
 ## Pre-Production & Research (Hermes Agent)
-- [x] `HANDOFF.md` received and integrated verbatim (`HANDOFF.md`)
+- [x] `HANDOFF.md` received and merged from `origin/hermes-research` (`HANDOFF.md`)
 - [x] `research/GAME_DESIGN_DOCUMENT.md` received (`research/GAME_DESIGN_DOCUMENT.md`)
 - [x] `research/RESEARCH_REPORT.md` received (`research/RESEARCH_REPORT.md`)
 - [x] `research/ASSET_INVENTORY.md` received (`research/ASSET_INVENTORY.md`)
 - [x] `research/TECHNICAL_PLAN.md` received (`research/TECHNICAL_PLAN.md`)
 - [x] `research/NPC_DESIGN.md` & `research/VOICE_ASSETS.md` received
+- [x] Git branch workflow active (`antigravity-dev` synced with `origin/hermes-research`, `main` untouched)
 - [ ] Download & import external CC0 3D/audio packs listed in `research/ASSET_INVENTORY.md` (not yet on disk; asset directories created under `assets/`)
 
 ## Resolved Design Decisions (Previously Blocked)
