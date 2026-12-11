@@ -1,23 +1,48 @@
 extends Node
-## Global lightweight game state and cross-system event bus.
-## Designed to expand cleanly for teleportation, quests, inventory, save/load, and mobile controls.
+## Global lightweight game state, stamina/peaceful mode flags, save/load, and event bus.
 
 signal interaction_prompt_changed(prompt_text: String)
 signal notification_requested(title: String, body: String)
 signal pause_toggled(paused: bool)
 signal location_changed(location_id: String, location_name: String)
+signal stamina_changed(current: float, max_value: float, is_exhausted: bool)
+signal state_loaded
+
+const SAVE_VERSION: int = 1
+const DEFAULT_SAVE_PATH: String = "user://save_slot_1.json"
+
+# Peaceful exploration mode (Blocker 3 default: no combat for v1.0).
+var combat_enabled: bool = false
 
 var current_location_id: String = "village"
 var current_location_name: String = "Oakwood Village"
 var is_paused: bool = false
 
+# Player stamina snapshot (Blocker 1 default: simple drain on run, restore on rest).
+var player_stamina: float = 100.0
+var player_max_stamina: float = 100.0
+var player_exhausted: bool = false
+
 # Hooks for Phase 7 mobile controls (populated by TouchHUD on Android/touch devices).
 var virtual_move_vector: Vector2 = Vector2.ZERO
 var virtual_run_held: bool = false
 
-# Lightweight progression state ready for Phase 3-6 expansion.
+# Progression state ready for Phase 3-6 expansion.
 var discovered_locations: Dictionary = {"village": true}
 var inspected_interactables: Dictionary = {}
+
+var _player_ref: WeakRef = null
+
+
+func register_player(player_node: Node3D) -> void:
+	_player_ref = weakref(player_node)
+
+
+func get_player() -> Node3D:
+	if _player_ref == null:
+		return null
+	var obj: Variant = _player_ref.get_ref()
+	return obj as Node3D if is_instance_valid(obj) else null
 
 
 func set_location(location_id: String, location_name: String) -> void:
@@ -51,3 +76,96 @@ func record_inspection(interactable_id: String) -> void:
 	if interactable_id.is_empty():
 		return
 	inspected_interactables[interactable_id] = true
+
+
+func update_stamina(current: float, max_value: float, exhausted: bool) -> void:
+	player_stamina = current
+	player_max_stamina = max_value
+	player_exhausted = exhausted
+	stamina_changed.emit(current, max_value, exhausted)
+
+
+func has_save(save_path: String = DEFAULT_SAVE_PATH) -> bool:
+	return FileAccess.file_exists(save_path)
+
+
+func save_game(save_path: String = DEFAULT_SAVE_PATH) -> bool:
+	var player := get_player()
+	var pos_arr := [0.0, 0.1, 8.5]
+	var rot_y := 0.0
+	if player != null:
+		pos_arr = [player.global_position.x, player.global_position.y, player.global_position.z]
+		rot_y = player.rotation.y
+
+	var save_data := {
+		"version": SAVE_VERSION,
+		"combat_enabled": combat_enabled,
+		"location_id": current_location_id,
+		"location_name": current_location_name,
+		"player_position": pos_arr,
+		"player_rotation_y": rot_y,
+		"stamina": player_stamina,
+		"discovered_locations": discovered_locations.duplicate(true),
+		"inspected_interactables": inspected_interactables.duplicate(true),
+		"time": TimeManager.get_save_data(),
+	}
+
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if file == null:
+		push_warning("GameState: Failed to open save file '%s'." % save_path)
+		return false
+	file.store_string(JSON.stringify(save_data, "\t"))
+	file.close()
+	return true
+
+
+func load_game(save_path: String = DEFAULT_SAVE_PATH) -> bool:
+	if not FileAccess.file_exists(save_path):
+		return false
+
+	var file := FileAccess.open(save_path, FileAccess.READ)
+	if file == null:
+		return false
+	var text := file.get_as_text()
+	file.close()
+
+	var parsed: Variant = JSON.parse_string(text)
+	if not (parsed is Dictionary):
+		push_warning("GameState: Invalid JSON in save file '%s'." % save_path)
+		return false
+
+	var data: Dictionary = parsed
+	if int(data.get("version", 0)) != SAVE_VERSION:
+		push_warning("GameState: Save version mismatch in '%s'." % save_path)
+
+	var disc: Variant = data.get("discovered_locations", {"village": true})
+	if disc is Dictionary:
+		discovered_locations = (disc as Dictionary).duplicate(true)
+
+	var insp: Variant = data.get("inspected_interactables", {})
+	if insp is Dictionary:
+		inspected_interactables = (insp as Dictionary).duplicate(true)
+
+	set_location(
+		str(data.get("location_id", "village")),
+		str(data.get("location_name", "Oakwood Village"))
+	)
+
+	var time_data: Variant = data.get("time", {})
+	if time_data is Dictionary:
+		TimeManager.load_save_data(time_data as Dictionary)
+
+	var player := get_player()
+	if player != null:
+		var pos_val: Variant = data.get("player_position", [])
+		if pos_val is Array and (pos_val as Array).size() == 3:
+			var arr := pos_val as Array
+			player.global_position = Vector3(float(arr[0]), float(arr[1]), float(arr[2]))
+		player.rotation.y = float(data.get("player_rotation_y", 0.0))
+		if player.has_method("set_stamina"):
+			player.call("set_stamina", float(data.get("stamina", player_max_stamina)))
+		if "velocity" in player:
+			player.velocity = Vector3.ZERO
+
+	state_loaded.emit()
+	return true

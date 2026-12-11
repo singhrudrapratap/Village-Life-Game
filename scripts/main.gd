@@ -32,6 +32,10 @@ func load_world(world_scene: PackedScene, location_id: String, location_name: St
 		_current_world = instance as Node3D
 		_world_container.add_child(_current_world)
 		GameState.set_location(location_id, location_name)
+		if _camera_rig != null and _current_world.has_meta("bounds"):
+			var bounds_val: Variant = _current_world.get_meta("bounds")
+			if bounds_val is AABB:
+				_camera_rig.set_bounds(bounds_val as AABB, true)
 		_place_player_at_spawn()
 
 

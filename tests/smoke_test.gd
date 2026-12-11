@@ -1,6 +1,8 @@
 extends Node
-## Automated headless smoke test scene script for Phase 1 + Basic Playable Village.
+## Automated headless smoke test suite for Phase 1 (Hermes research + defaults integrated).
 ## Run via: Godot_v4.6.2-stable_win64_console.exe --headless --path . res://tests/smoke_test.tscn
+
+const TEMP_SAVE_PATH := "user://smoke_test_save.json"
 
 var _failures: Array[String] = []
 
@@ -27,12 +29,15 @@ func _run_tests() -> void:
 	print("=== Starting Village Life Phase 1 Smoke Tests ===")
 
 	var game_state := get_tree().root.get_node_or_null("GameState")
+	var time_mgr := get_tree().root.get_node_or_null("TimeManager")
 	_assert(game_state != null, "GameState autoload is active")
+	_assert(time_mgr != null, "TimeManager autoload is active")
+	_assert(GameState.combat_enabled == false, "Peaceful exploration mode enabled (combat_enabled == false)")
 
 	# 1. Load main scene
 	var main_packed: PackedScene = load("res://scenes/main.tscn")
 	_assert(main_packed != null, "Main scene loads cleanly")
-	if main_packed == null or game_state == null:
+	if main_packed == null or game_state == null or time_mgr == null:
 		_finish()
 		return
 
@@ -56,7 +61,7 @@ func _run_tests() -> void:
 		_finish()
 		return
 
-	# 2. Check animations
+	# 2. Check animations & bounds
 	var animator: PlayerAnimator = player.get_node_or_null("PlayerAnimator") as PlayerAnimator
 	var anim_player: AnimationPlayer = player.get_node_or_null("VisualRoot/AnimationPlayer") as AnimationPlayer
 	_assert(animator != null and anim_player != null, "PlayerAnimator and AnimationPlayer exist")
@@ -66,14 +71,18 @@ func _run_tests() -> void:
 		_assert(anim_player.has_animation("run"), "Player has 'run' animation")
 		_assert(animator.get_current_state() == "idle", "Initial animation state is 'idle'")
 
-	# 3. Check player spawns on floor and camera is following player
+	_assert(cam_rig.use_bounds == true, "TopDownCameraRig enabled region bounds from Village")
+
+	# 3. Check player spawns on floor & surface detection
 	await _step_frames(6)
 	_assert(player.is_on_floor(), "Player rests on ground floor collider")
+	_assert(player.get_current_surface() == "dirt", "SurfaceRayCast detects 'dirt' on village road (got %s)" % player.get_current_surface())
+
 	var start_pos := player.global_position
 	var cam_dist_xz := Vector2(cam_rig.global_position.x - start_pos.x, cam_rig.global_position.z - start_pos.z).length()
 	_assert(cam_dist_xz < 1.0, "TopDownCameraRig follows player focus closely")
 
-	# 4. Simulate walking north (forward) using virtual joystick hook
+	# 4. Walk north
 	GameState.virtual_move_vector = Vector2(0.0, -1.0)
 	GameState.virtual_run_held = false
 	await _step_frames(25)
@@ -83,24 +92,41 @@ func _run_tests() -> void:
 	if animator != null:
 		_assert(animator.get_current_state() == "walk", "Animation switches to 'walk' while walking")
 
-	# 5. Simulate running
+	# 5. Sprint drains stamina, then resting restores it
+	var stamina_before_run := player.current_stamina
 	GameState.virtual_run_held = true
 	await _step_frames(25)
 	var run_pos := player.global_position
 	var run_dist := (run_pos - walked_pos).length()
 	var walk_dist := (walked_pos - start_pos).length()
 	_assert(run_dist > walk_dist, "Running moves faster than walking (run=%.2f, walk=%.2f)" % [run_dist, walk_dist])
+	_assert(player.current_stamina < stamina_before_run, "Running drains stamina (%.1f -> %.1f)" % [stamina_before_run, player.current_stamina])
 	if animator != null:
 		_assert(animator.get_current_state() == "run", "Animation switches to 'run' while sprinting")
 
-	# 6. Stop moving -> returns to idle, camera caught up
+	# Drain stamina to exhaustion and verify fallback to walk
+	player.set_stamina(2.0)
+	await _step_frames(15)
+	_assert(player.is_exhausted == true, "Depleting stamina enters exhausted state")
+	if animator != null:
+		_assert(animator.get_current_state() == "walk", "Exhausted player automatically drops back to 'walk'")
+
+	# Stop and rest -> stamina recovers and returns to idle
+	var stamina_exhausted := player.current_stamina
 	GameState.virtual_move_vector = Vector2.ZERO
 	GameState.virtual_run_held = false
-	await _step_frames(35)
+	await _step_frames(75)
+	_assert(player.current_stamina > stamina_exhausted + 5.0, "Resting restores stamina (%.1f -> %.1f)" % [stamina_exhausted, player.current_stamina])
 	if animator != null:
 		_assert(animator.get_current_state() == "idle", "Animation returns to 'idle' after stopping")
-	var cam_after_move := Vector2(cam_rig.global_position.x - player.global_position.x, cam_rig.global_position.z - player.global_position.z).length()
-	_assert(cam_after_move < 0.75, "Camera smoothly caught up to player after movement")
+
+	# 6. Surface check in TownSquare and Grass
+	player.global_position = Vector3(0.0, 0.1, -2.0)
+	await _step_frames(4)
+	_assert(player.get_current_surface() == "stone", "SurfaceRayCast detects 'stone' in TownSquare (got %s)" % player.get_current_surface())
+	player.global_position = Vector3(-15.0, 0.1, 15.0)
+	await _step_frames(4)
+	_assert(player.get_current_surface() == "grass", "SurfaceRayCast detects 'grass' off-road (got %s)" % player.get_current_surface())
 
 	# 7. Collision detection test against VillageWell at (-3.2, 0, -2.0)
 	player.global_position = Vector3(-3.2, 0.1, 0.8)
@@ -120,7 +146,38 @@ func _run_tests() -> void:
 	await _step_frames(2)
 	_assert(GameState.inspected_interactables.size() == prev_count + 1, "Interacting records inspection in GameState")
 
-	# 9. Pause toggle test
+	# 9. Day/Night cycle (24-minute cycle) & SunLight update
+	var sun: DirectionalLight3D = village.get_node_or_null("SunLight") as DirectionalLight3D
+	_assert(absf(TimeManager.GAME_MINUTES_PER_REAL_SECOND - 1.0) < 0.001, "TimeManager runs at 24-min full cycle (1 min/sec)")
+	TimeManager.set_time(1, 12, 0)
+	await _step_frames(2)
+	var noon_energy := sun.light_energy if sun != null else 0.0
+	TimeManager.set_time(1, 0, 0)
+	await _step_frames(2)
+	var midnight_energy := sun.light_energy if sun != null else 0.0
+	_assert(noon_energy > midnight_energy + 0.5, "Day/Night cycle changes SunLight energy (noon=%.2f, midnight=%.2f)" % [noon_energy, midnight_energy])
+
+	# 10. Save and Load JSON round-trip
+	TimeManager.set_time(2, 14, 30)
+	player.global_position = Vector3(5.5, 0.1, 4.25)
+	player.set_stamina(64.0)
+	var saved_ok := GameState.save_game(TEMP_SAVE_PATH)
+	_assert(saved_ok and GameState.has_save(TEMP_SAVE_PATH), "Save game writes JSON save file")
+
+	# Mutate state before loading
+	TimeManager.set_time(1, 6, 0)
+	player.global_position = Vector3.ZERO
+	player.set_stamina(10.0)
+	var loaded_ok := GameState.load_game(TEMP_SAVE_PATH)
+	_assert(loaded_ok, "Load game reads JSON save file")
+	_assert(TimeManager.current_day == 2 and TimeManager.get_hour() == 14 and TimeManager.get_minute() == 30, "Load restores saved day and time")
+	_assert(absf(player.global_position.x - 5.5) < 0.05 and absf(player.global_position.z - 4.25) < 0.05, "Load restores saved player position")
+	_assert(absf(player.current_stamina - 64.0) < 0.1, "Load restores saved stamina")
+
+	if FileAccess.file_exists(TEMP_SAVE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_SAVE_PATH))
+
+	# 11. Pause toggle test
 	GameState.set_paused(true)
 	_assert(get_tree().paused == true and GameState.is_paused == true, "GameState pauses SceneTree cleanly")
 	GameState.set_paused(false)

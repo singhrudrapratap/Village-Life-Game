@@ -1,5 +1,35 @@
 # Development Log — Village Life: Open World
 
+## 2026-12-11 (Update 2) — Hermes Research Integration & Phase 1 Completion
+
+### Research & Asset Audit
+- Located Hermes Agent's completed handoff package (`HANDOFF.md`, `TASKS.md`, and `research/*.md`) in `C:\Users\lucky\` (generated outside the project folder) and copied `HANDOFF.md` and `research/` verbatim into the project root without modifying Hermes's source files:
+  - `HANDOFF.md`
+  - `research/RESEARCH_REPORT.md`
+  - `research/ASSET_INVENTORY.md`
+  - `research/GAME_DESIGN_DOCUMENT.md`
+  - `research/TECHNICAL_PLAN.md`
+  - `research/NPC_DESIGN.md`
+  - `research/VOICE_ASSETS.md`
+- Verified asset status: binary 3D/audio asset packs (`Quaternius`, `UAL`, `Medieval Village MegaKit`, `Easy SFX`, etc.) have not been downloaded onto disk yet; created the `assets/` directory skeleton matching `research/TECHNICAL_PLAN.md` §3.3 so assets drop cleanly into place when downloaded.
+
+### Applied Design Defaults & Pending Phase 1 Additions
+- **Stamina System (Blocker 1 Default):** Added simple stamina mechanics in `scripts/player/player_controller.gd` (`max_stamina = 100.0`, drains at `22.0/s` while sprinting, restores at `24.0/s` when resting idle or `12.0/s` while walking after `0.65s` delay, `20.0` exhaustion recovery threshold) and added a live stamina bar in `scenes/ui/hud.tscn` / `scripts/ui/hud_controller.gd`.
+- **24-Minute Day/Night Cycle (Blocker 2 Default):** Added `scripts/autoload/time_manager.gd` (`TimeManager` autoload, `1.0` game minute per real second = 24 real minutes per 24h game day) and `scripts/world/day_night_cycle.gd` to smoothly drive `SunLight` and `ProceduralSkyMaterial` in `scenes/world/village.tscn`, plus an in-game clock readout in the HUD.
+- **Peaceful Exploration (Blocker 3 Default):** Enforced `combat_enabled = false` in `scripts/autoload/game_state.gd`; no combat systems added.
+- **Technical Plan Alignment & Phase 1 Completion:**
+  - Updated `project.godot`: directional shadow atlas `1024`, occlusion culling enabled, `60 Hz` physics ticks, and additional `inventory` (`Tab`), `map` (`M`), `camera_zoom_in` (`=`), and `camera_zoom_out` (`-`) input actions.
+  - Added JSON save/load persistence (`GameState.save_game()`, `GameState.load_game()` to `user://save_slot_1.json`) and wired **Save Progress** / **Load Progress** buttons into `scenes/ui/pause_menu.tscn` & `scripts/ui/pause_menu.gd`.
+  - Added `RegionBounds` (`metadata/bounds` `AABB`) clamping in `scripts/camera/top_down_camera.gd` and `scripts/main.gd`.
+  - Added `SurfaceRayCast` (`RayCast3D`) on `scenes/player/player.tscn` and surface zones (`"grass"`, `"dirt"`, `"stone"`) in `scenes/world/village.tscn`.
+
+### Verification & Test Results
+- `Godot_v4.6.2-stable_win64_console.exe --headless --path . --import --quit`: Passed (`exit 0`).
+- `Godot_v4.6.2-stable_win64_console.exe --headless --path . res://tests/smoke_test.tscn`: Passed **41/41** checks (`exit 0`), verifying stamina drain/exhaustion/rest recovery, 24-min `TimeManager` & `DayNightCycle` lighting updates, surface raycast (`dirt`/`stone`/`grass`), camera bounds, `VillageWell` collision, interaction, pause/resume, and JSON save/load round-trip.
+- `Godot_v4.6.2-stable_win64_console.exe --path . --quit-after 20`: Passed (`exit 0`) on `Intel(R) HD Graphics 4600` (ANGLE OpenGL ES 3.0 Compatibility Renderer) with zero script or shader errors.
+
+---
+
 ## 2026-12-11 — Phase 1 + Basic Playable Village Prototype (Godot 4.6.2, Compatibility Renderer)
 
 ### Summary

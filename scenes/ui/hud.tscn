@@ -90,14 +90,32 @@ theme_override_constants/shadow_offset_y = 1
 theme_override_font_sizes/font_size = 14
 text = "Landmarks Inspected: 0"
 
-[node name="ControlsPanel" type="PanelContainer" parent="MarginContainer"]
+[node name="TopRightBox" type="VBoxContainer" parent="MarginContainer"]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
 mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ClockPanel" type="PanelContainer" parent="MarginContainer/TopRightBox"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
 theme_override_styles/panel = SubResource("Style_Badge")
 
-[node name="ControlsLabel" type="Label" parent="MarginContainer/ControlsPanel"]
+[node name="ClockLabel" type="Label" parent="MarginContainer/TopRightBox/ClockPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.91, 0.74, 1)
+theme_override_font_sizes/font_size = 14
+text = "Day 1  |  08:00 (Morning)"
+
+[node name="ControlsPanel" type="PanelContainer" parent="MarginContainer/TopRightBox"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_Badge")
+
+[node name="ControlsLabel" type="Label" parent="MarginContainer/TopRightBox/ControlsPanel"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.92, 0.89, 1)
 theme_override_font_sizes/font_size = 13
@@ -142,6 +160,49 @@ theme_override_colors/font_color = Color(0.98, 0.92, 0.75, 1)
 theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 text = "[E] Inspect Object"
+
+[node name="BottomRight" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -230.0
+offset_top = -76.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="StaminaPanel" type="PanelContainer" parent="BottomRight"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_Badge")
+
+[node name="StaminaVBox" type="VBoxContainer" parent="BottomRight/StaminaPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="StaminaLabel" type="Label" parent="BottomRight/StaminaPanel/StaminaVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.92, 0.86, 1)
+theme_override_font_sizes/font_size = 12
+text = "Stamina"
+
+[node name="StaminaBar" type="ProgressBar" parent="BottomRight/StaminaPanel/StaminaVBox"]
+custom_minimum_size = Vector2(180, 12)
+layout_mode = 2
+max_value = 100.0
+value = 100.0
+show_percentage = false
 
 [node name="ToastAnchor" type="Control" parent="."]
 layout_mode = 3

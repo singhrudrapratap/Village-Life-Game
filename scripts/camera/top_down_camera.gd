@@ -1,6 +1,6 @@
 extends Node3D
 class_name TopDownCamera
-## Smooth angled 3D top-down camera that keeps the player visible and centered.
+## Smooth angled 3D top-down camera with region-bound clamping, look-ahead, and zoom.
 
 @export var target_path: NodePath
 @export var base_offset: Vector3 = Vector3(2.4, 12.2, 10.6)
@@ -10,6 +10,8 @@ class_name TopDownCamera
 @export var zoom_step: float = 0.08
 @export var min_zoom: float = 0.75
 @export var max_zoom: float = 1.35
+@export var use_bounds: bool = false
+@export var region_bounds: AABB = AABB(Vector3(-34, -5, -34), Vector3(68, 20, 68))
 
 @onready var _camera: Camera3D = $Camera3D
 
@@ -33,19 +35,14 @@ func _process(delta: float) -> void:
 		if _target == null:
 			return
 
-	var focus_target := _target.global_position + Vector3(0.0, target_height_offset, 0.0)
-	if _target is CharacterBody3D:
-		var vel := (_target as CharacterBody3D).velocity
-		var flat_vel := Vector3(vel.x, 0.0, vel.z)
-		if flat_vel.length() > 0.35:
-			focus_target += flat_vel.normalized() * minf(flat_vel.length() / 7.4, 1.0) * look_ahead_distance
-
+	var focus_target := _compute_focus_target()
 	if not _initialized:
 		_smoothed_focus = focus_target
 		_initialized = true
 	else:
 		var blend := 1.0 - exp(-follow_smoothing * delta)
 		_smoothed_focus = _smoothed_focus.lerp(focus_target, blend)
+		_smoothed_focus = _clamp_focus(_smoothed_focus)
 
 	global_position = _smoothed_focus
 	if _camera != null:
@@ -61,12 +58,24 @@ func _unhandled_input(event: InputEvent) -> void:
 			_zoom_factor = clampf(_zoom_factor - zoom_step, min_zoom, max_zoom)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_zoom_factor = clampf(_zoom_factor + zoom_step, min_zoom, max_zoom)
+	elif event.is_action_pressed("camera_zoom_in"):
+		_zoom_factor = clampf(_zoom_factor - zoom_step, min_zoom, max_zoom)
+	elif event.is_action_pressed("camera_zoom_out"):
+		_zoom_factor = clampf(_zoom_factor + zoom_step, min_zoom, max_zoom)
 
 
 func set_target(node: Node3D) -> void:
 	_target = node
 	if _target != null:
 		_snap_to_target()
+
+
+func set_bounds(bounds: AABB, enabled: bool = true) -> void:
+	region_bounds = bounds
+	use_bounds = enabled
+	if _initialized:
+		_smoothed_focus = _clamp_focus(_smoothed_focus)
+		global_position = _smoothed_focus
 
 
 func _resolve_target() -> void:
@@ -78,10 +87,32 @@ func _resolve_target() -> void:
 			_target = players[0] as Node3D
 
 
+func _compute_focus_target() -> Vector3:
+	var focus_target := _target.global_position + Vector3(0.0, target_height_offset, 0.0)
+	if _target is CharacterBody3D:
+		var vel := (_target as CharacterBody3D).velocity
+		var flat_vel := Vector3(vel.x, 0.0, vel.z)
+		if flat_vel.length() > 0.35:
+			focus_target += flat_vel.normalized() * minf(flat_vel.length() / 7.2, 1.0) * look_ahead_distance
+	return _clamp_focus(focus_target)
+
+
+func _clamp_focus(pos: Vector3) -> Vector3:
+	if not use_bounds:
+		return pos
+	var min_p := region_bounds.position
+	var max_p := region_bounds.position + region_bounds.size
+	return Vector3(
+		clampf(pos.x, min_p.x, max_p.x),
+		pos.y,
+		clampf(pos.z, min_p.z, max_p.z)
+	)
+
+
 func _snap_to_target() -> void:
 	if _target == null:
 		return
-	_smoothed_focus = _target.global_position + Vector3(0.0, target_height_offset, 0.0)
+	_smoothed_focus = _clamp_focus(_target.global_position + Vector3(0.0, target_height_offset, 0.0))
 	_initialized = true
 	global_position = _smoothed_focus
 	if _camera != null:

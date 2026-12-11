@@ -1,28 +1,46 @@
 extends CharacterBody3D
 class_name PlayerController
-## Smooth 3D top-down player movement, directional rotation, collision,
-## animation switching (idle/walk/run), and interaction detection.
+## Smooth 3D top-down player movement, stamina management, directional rotation,
+## collision detection, surface detection, animation switching, and interaction.
 
 @export_group("Movement")
-@export var walk_speed: float = 4.2
-@export var run_speed: float = 7.4
+@export var walk_speed: float = 4.0
+@export var run_speed: float = 7.2
 @export var acceleration: float = 16.0
 @export var deceleration: float = 18.0
 @export var rotation_speed: float = 12.0
 @export var gravity_scale: float = 1.0
 
+@export_group("Stamina")
+@export var max_stamina: float = 100.0
+@export var stamina_drain_per_sec: float = 22.0
+@export var stamina_regen_idle: float = 24.0
+@export var stamina_regen_walk: float = 12.0
+@export var stamina_regen_delay: float = 0.65
+@export var exhausted_recovery_threshold: float = 20.0
+
 @onready var _animator: PlayerAnimator = $PlayerAnimator
 @onready var _interaction_area: Area3D = $InteractionArea
+@onready var _surface_ray: RayCast3D = $SurfaceRayCast
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 24.0)
 var _nearby_interactables: Array[Node] = []
 var _active_interactable: Node = null
 
+var current_stamina: float = 100.0
+var is_exhausted: bool = false
+var _regen_cooldown: float = 0.0
+var _current_surface: String = "grass"
+
 
 func _ready() -> void:
 	add_to_group("player")
+	GameState.register_player(self)
 	floor_max_angle = deg_to_rad(46.0)
 	floor_snap_length = 0.25
+
+	current_stamina = max_stamina
+	GameState.update_stamina(current_stamina, max_stamina, is_exhausted)
 
 	if _interaction_area != null:
 		_interaction_area.area_entered.connect(_on_interaction_area_entered)
@@ -36,7 +54,8 @@ func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	var move_input := _get_move_input()
 	var move_dir := _camera_relative_direction(move_input)
-	var is_running := _is_running(move_input)
+	var wants_run := _wants_to_run(move_input)
+	var is_running := _update_stamina(delta, wants_run, move_dir.length_squared() > 0.001)
 	var target_speed := run_speed if is_running else walk_speed
 
 	var horiz_vel := Vector3(velocity.x, 0.0, velocity.z)
@@ -58,6 +77,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = horiz_vel.z
 	move_and_slide()
 
+	_update_surface()
 	_update_animation(horiz_vel.length(), is_running)
 	_refresh_active_interactable()
 
@@ -79,6 +99,16 @@ func get_active_interactable() -> Node:
 	return _active_interactable
 
 
+func get_current_surface() -> String:
+	return _current_surface
+
+
+func set_stamina(value: float) -> void:
+	current_stamina = clampf(value, 0.0, max_stamina)
+	is_exhausted = current_stamina <= 0.0
+	GameState.update_stamina(current_stamina, max_stamina, is_exhausted)
+
+
 func _apply_gravity(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * gravity_scale * delta
@@ -95,10 +125,36 @@ func _get_move_input() -> Vector2:
 	return Vector2.ZERO
 
 
-func _is_running(move_input: Vector2) -> bool:
+func _wants_to_run(move_input: Vector2) -> bool:
 	if move_input.length_squared() < 0.01:
 		return false
 	return Input.is_action_pressed("run") or GameState.virtual_run_held
+
+
+func _update_stamina(delta: float, wants_run: bool, is_moving: bool) -> bool:
+	var prev_stamina := current_stamina
+	var prev_exhausted := is_exhausted
+	var actually_running := wants_run and is_moving and (not is_exhausted) and current_stamina > 0.0
+
+	if actually_running:
+		current_stamina = maxf(0.0, current_stamina - stamina_drain_per_sec * delta)
+		_regen_cooldown = stamina_regen_delay
+		if current_stamina <= 0.0:
+			is_exhausted = true
+			actually_running = false
+	else:
+		if _regen_cooldown > 0.0:
+			_regen_cooldown = maxf(0.0, _regen_cooldown - delta)
+		elif current_stamina < max_stamina:
+			var regen_rate := stamina_regen_walk if is_moving else stamina_regen_idle
+			current_stamina = minf(max_stamina, current_stamina + regen_rate * delta)
+			if is_exhausted and current_stamina >= exhausted_recovery_threshold:
+				is_exhausted = false
+
+	if not is_equal_approx(prev_stamina, current_stamina) or prev_exhausted != is_exhausted:
+		GameState.update_stamina(current_stamina, max_stamina, is_exhausted)
+
+	return actually_running
 
 
 func _camera_relative_direction(input_vec: Vector2) -> Vector3:
@@ -127,6 +183,18 @@ func _camera_relative_direction(input_vec: Vector2) -> Vector3:
 	# input_vec.y is negative when pressing forward (W), positive when pressing backward (S).
 	var dir := (right * input_vec.x) + (forward * -input_vec.y)
 	return dir.normalized() if dir.length_squared() > 0.0001 else Vector3.ZERO
+
+
+func _update_surface() -> void:
+	if _surface_ray == null:
+		return
+	_surface_ray.force_raycast_update()
+	if _surface_ray.is_colliding():
+		var collider := _surface_ray.get_collider()
+		if collider != null and collider.has_meta("surface_type"):
+			_current_surface = str(collider.get_meta("surface_type"))
+			return
+	_current_surface = "grass"
 
 
 func _update_animation(horiz_speed: float, is_running: bool) -> void:

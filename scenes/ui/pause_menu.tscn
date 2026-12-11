@@ -59,6 +59,16 @@ custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "Resume"
 
+[node name="SaveButton" type="Button" parent="Overlay/CenterContainer/Panel/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Save Progress"
+
+[node name="LoadButton" type="Button" parent="Overlay/CenterContainer/Panel/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Load Progress"
+
 [node name="ResetButton" type="Button" parent="Overlay/CenterContainer/Panel/VBox"]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2

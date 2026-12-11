@@ -2,60 +2,73 @@
 
 ## Status Legend
 - `[x]` Complete
-- `[~]` In Progress / Prototype Complete (pending Hermes assets)
+- `[~]` In Progress / Prototype Complete (pending asset downloads)
 - `[ ]` Pending
 
 ---
 
 ## Pre-Production & Research (Hermes Agent)
-- [ ] `HANDOFF.md` received from Hermes
-- [ ] `research/GAME_DESIGN_DOCUMENT.md` received
-- [ ] `research/RESEARCH_REPORT.md` received
-- [ ] `research/ASSET_INVENTORY.md` received
-- [ ] `research/TECHNICAL_PLAN.md` received
+- [x] `HANDOFF.md` received and integrated verbatim (`HANDOFF.md`)
+- [x] `research/GAME_DESIGN_DOCUMENT.md` received (`research/GAME_DESIGN_DOCUMENT.md`)
+- [x] `research/RESEARCH_REPORT.md` received (`research/RESEARCH_REPORT.md`)
+- [x] `research/ASSET_INVENTORY.md` received (`research/ASSET_INVENTORY.md`)
+- [x] `research/TECHNICAL_PLAN.md` received (`research/TECHNICAL_PLAN.md`)
+- [x] `research/NPC_DESIGN.md` & `research/VOICE_ASSETS.md` received
+- [ ] Download & import external CC0 3D/audio packs listed in `research/ASSET_INVENTORY.md` (not yet on disk; asset directories created under `assets/`)
 
-## Phase 1: Project, Player & Camera
-- [x] Initialize Godot 4.6.2 project with GL Compatibility renderer
+## Resolved Design Decisions (Previously Blocked)
+- [x] **Stamina System:** Simple stamina system — running drains stamina, resting (idle/walking) restores it.
+- [x] **Day/Night Cycle:** 24-minute full in-game cycle (`1` real second = `1` in-game minute).
+- [x] **Combat Scope:** Peaceful exploration game for v1.0 (`combat_enabled = false`, no combat systems).
+
+---
+
+## Phase 1: Project, Player & Camera (COMPLETE)
+- [x] Initialize Godot 4.6.2 project with GL Compatibility renderer (`gl_compatibility` desktop + mobile)
 - [x] Initialize Git repository and `.gitignore`
-- [x] Create modular project folder structure (`scenes/`, `scripts/`, `assets/`, `tests/`)
-- [x] Implement `GameState` autoload and input mappings (WASD, Shift, E, Esc)
+- [x] Create modular folder structure per `research/TECHNICAL_PLAN.md` §3.3 (`assets/`, `scenes/`, `scripts/`, `tests/`, `research/`)
+- [x] Align `project.godot` performance budgets (`1024` directional shadow size, `60 Hz` physics, occlusion culling, MSAA off, ETC2/ASTC)
+- [x] Map core input actions (`move_*`, `run`, `interact`, `pause`, `inventory`, `map`, `camera_zoom_in`, `camera_zoom_out`)
+- [x] Implement `GameState` autoload (state, stamina events, peaceful mode flag, JSON save/load `user://save_slot_1.json`)
+- [x] Implement `TimeManager` autoload (24-minute full cycle, minute/hour/day signals, save/load)
 - [x] Build modular placeholder male character rig with `idle`, `walk`, and `run` animations
-- [x] Implement `PlayerController` (smooth directional movement, rotation, collision, interaction detection)
-- [x] Implement `TopDownCamera` (angled 3D top-down, smooth follow, look-ahead, zoom)
-- [x] Verify Phase 1 via headless smoke tests and live Compatibility Renderer boot
+- [x] Implement `PlayerController` (smooth directional movement, rotation, collision, stamina drain/recovery, surface `RayCast3D`, interaction detection)
+- [x] Implement `TopDownCamera` (angled 3D top-down, smooth follow, look-ahead, zoom, region `AABB` bounds clamping)
+- [x] Verify Phase 1 via headless smoke tests (41/41 passing) and live Compatibility Renderer boot
 
-## Phase 2: Playable Village
+## Phase 2: Playable Village (Prototype Ready — Asset Swap Pending)
 - [x] Create modular village prop scenes (`village_house`, `village_shop`, `market_stall`, `village_tree`)
-- [x] Build basic playable `village.tscn` with roads, square, houses, shops, market, trees, boundaries, and interactables
-- [x] Build basic HUD (location label, controls hint, interaction prompt, toast) and `PauseMenu`
-- [~] Integrate Hermes realistic village 3D models, textures, and character `.glb` when delivered
+- [x] Build playable `village.tscn` with roads, square, houses, shops, market, trees, surface metadata, `DayNightCycle`, boundaries, and interactables
+- [x] Build HUD (location badge, inspected count, in-game clock, stamina bar, controls hint, context prompt, toast) and `PauseMenu` (Resume, Save, Load, Reset, Quit)
+- [~] Replace placeholder meshes/animations with Hermes CC0 packs (`Quaternius Universal Base Characters`, `UAL`, `Medieval Village MegaKit`) once downloaded into `assets/`
+- [ ] Bake `NavigationMesh` and `LightmapGI` for Village Center after final 3D models are imported
 
-## Phase 3: NPCs, Dialogue & Quests
-- [ ] NPC walking routines / patrol paths (low count for performance)
-- [ ] NPC interaction & dialogue UI
-- [ ] Voice playback support
-- [ ] Quest giving, quest tracker UI, completion, and rewards
+## Phase 3: NPCs, Dialogue & Quests (Not Started — Next After Phase 2 Polish)
+- [ ] Implement `NPCManager`, `DialogueManager`, `QuestManager`, and `RelationshipManager` autoloads
+- [ ] Create `NPCBase.tscn` + `NPCData` / `QuestData` resources per `research/NPC_DESIGN.md`
+- [ ] NPC walking routines / schedule integration with `TimeManager`
+- [ ] Dialogue UI + Easy SFX procedural voice blips (`research/VOICE_ASSETS.md`)
+- [ ] Quest tracker HUD and initial village quests
 
 ## Phase 4: Teleport System
+- [ ] Implement `TeleportManager` autoload with async `ResourceLoader.load_threaded_request()` and loading screen
 - [ ] Build Teleport Menu UI (`Village`, `Forest`, `Mountain`, `Lake`)
-- [ ] Connect `TravelWaystone` / menu to `MainGame.load_world()`
-- [ ] Preserve player progress and state across scene transitions
+- [ ] Connect `TravelWaystone` and preserve player progress across scene transitions
 
 ## Phase 5: Forest, Mountain & Lake Locations
-- [ ] Create `forest.tscn` (trees, grass, wildlife, waterfall, exploration objects)
-- [ ] Create `mountain_lake.tscn` / separate `mountain.tscn` & `lake.tscn` (terrain, lake, small camp, exploration areas)
+- [ ] Create `forest_east.tscn` / `forest_west.tscn` (`MultiMeshInstance3D` trees, grass, wildlife, waterfall, exploration objects)
+- [ ] Create `mountain_path.tscn` & `lake_district.tscn` (terrain, tileable lake, small camp, exploration areas)
 
-## Phase 6: Inventory, Save System, Day/Night & Weather
-- [ ] Inventory system & UI
-- [ ] Save and load persistence (`user://`)
-- [ ] Lightweight day/night cycle and basic weather
-- [ ] Main menu & Settings menu (graphics/shadows/audio)
+## Phase 6: Inventory, Save Polish & Weather
+- [ ] Inventory system (`InventoryManager` + grid UI)
+- [ ] Multi-slot save/load polish and auto-save on region transitions
+- [ ] Basic weather system and Main Menu / Settings Menu (Low/Medium/High quality presets)
 
 ## Phase 7: Android & PC Controls
 - [ ] Virtual joystick, Run button, Interact button, Quest UI button for Android
 - [ ] Verify PC + touch control parity
 
 ## Phase 8: Test, Optimize & Export
-- [ ] Profile on Intel i5 4th Gen integrated graphics & Android device
-- [ ] Install Godot 4.6.2 export templates & configure Windows + Android export presets
+- [ ] Profile on Intel i5 4th Gen integrated graphics & Android device (`<100` draw calls, `30+ FPS`)
+- [ ] Install Godot 4.6.2 export templates & configure Windows + Android Gradle export presets
 - [ ] Deliver playable Windows `.exe` build and Android `.apk`

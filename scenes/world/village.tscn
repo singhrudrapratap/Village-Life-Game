@@ -1,10 +1,11 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world/props/village_house.tscn" id="1_house"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/village_shop.tscn" id="2_shop"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/market_stall.tscn" id="3_stall"]
 [ext_resource type="PackedScene" path="res://scenes/world/props/village_tree.tscn" id="4_tree"]
 [ext_resource type="Script" path="res://scripts/world/interactable.gd" id="5_inter"]
+[ext_resource type="Script" path="res://scripts/world/day_night_cycle.gd" id="6_daynight"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_Mat"]
 sky_top_color = Color(0.38, 0.58, 0.82, 1)
@@ -121,7 +122,20 @@ size = Vector3(1.2, 3.2, 1.2)
 [sub_resource type="BoxMesh" id="Mesh_FenceRail"]
 size = Vector3(76, 0.16, 0.14)
 
+[sub_resource type="BoxShape3D" id="Shape_RoadNS"]
+size = Vector3(4.6, 0.2, 68)
+
+[sub_resource type="BoxShape3D" id="Shape_RoadEW"]
+size = Vector3(68, 0.2, 4.4)
+
+[sub_resource type="BoxShape3D" id="Shape_SquareZone"]
+size = Vector3(14.5, 0.25, 14.5)
+
 [node name="Village" type="Node3D"]
+metadata/bounds = AABB(-34, -5, -34, 68, 20, 68)
+
+[node name="DayNightCycle" type="Node" parent="."]
+script = ExtResource("6_daynight")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_Village")
@@ -142,6 +156,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 8.5)
 [node name="Ground" type="StaticBody3D" parent="Terrain"]
 collision_layer = 1
 collision_mask = 1
+metadata/surface_type = "grass"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/Ground"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
@@ -157,15 +172,42 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
 mesh = SubResource("Mesh_RoadNS")
 surface_material_override/0 = SubResource("Mat_DirtRoad")
 
+[node name="RoadNSSurface" type="Area3D" parent="Terrain/RoadNS"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+metadata/surface_type = "dirt"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/RoadNS/RoadNSSurface"]
+shape = SubResource("Shape_RoadNS")
+
 [node name="RoadEW" type="MeshInstance3D" parent="Terrain"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, -2.0)
 mesh = SubResource("Mesh_RoadEW")
 surface_material_override/0 = SubResource("Mat_DirtRoad")
 
+[node name="RoadEWSurface" type="Area3D" parent="Terrain/RoadEW"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+metadata/surface_type = "dirt"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/RoadEW/RoadEWSurface"]
+shape = SubResource("Shape_RoadEW")
+
 [node name="TownSquare" type="MeshInstance3D" parent="Terrain"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -2.0)
 mesh = SubResource("Mesh_Square")
 surface_material_override/0 = SubResource("Mat_CobbleSquare")
+
+[node name="SquareSurface" type="Area3D" parent="Terrain/TownSquare"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+metadata/surface_type = "stone"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Terrain/TownSquare/SquareSurface"]
+shape = SubResource("Shape_SquareZone")
 
 [node name="Boundaries" type="StaticBody3D" parent="Terrain"]
 collision_layer = 1
