@@ -59,14 +59,16 @@
 - [x] Verify Phase 3 via automated smoke tests (75/75 passing) and live Compatibility Renderer boot on Intel HD Graphics 4600
 - [~] Replace NPC placeholder meshes with Quaternius/KayKit/Vuena GLB models once downloaded into `assets/characters/npcs/`
 
-## Phase 4: Teleport & Travel System (COMPLETE)
+## Phase 4: Teleport, Gameplay & UI Improvements (COMPLETE)
 - [x] Implement `TeleportManager` autoload (`scripts/autoload/teleport_manager.gd`) with async `ResourceLoader.load_threaded_request()` and loading progress
 - [x] Build `TransitionOverlay` (`scenes/ui/transition_overlay.tscn`) with smooth fade-out/fade-in and destination loading status
-- [x] Build `TeleportMenuUI` (`scenes/ui/teleport_menu_ui.tscn`, `M` key or Waystone) with all 4 destinations (`Village`, `Forest`, `Mountain`, `Lake`)
-- [x] Connect `WaystoneInteract` (`scripts/world/waystone_interact.gd`) in `village.tscn` and across all regions for bidirectional return to Village
-- [x] Build playable starter scenes for `forest.tscn`, `mountain.tscn`, and `lake.tscn` with `PlayerSpawn`, `metadata/bounds`, `DayNightCycle`, `MultiMeshInstance3D` scatter, and landmarks
-- [x] Preserve player items, gold, XP, quests, time, and cross-region JSON save/load (`GameState.load_game()` restores saved location scene + coordinates)
-- [x] Verify Phase 4 bidirectional travel & cross-region save/load via smoke tests (103/103 passing) and live Compatibility Renderer boot
+- [x] Upgrade `TeleportMenuUI` (`scenes/ui/teleport_menu_ui.tscn`, `M` key or Waystone) with biome preview cards for all 4 destinations (`Village`, `Forest`, `Mountain`, `Lake`)
+- [x] Move Village `TravelWaystone` (`(4.8, 0, -6.5)`) into plain view in Town Square with glowing beacon crown and connect `WaystoneInteract` across all regions
+- [x] Upgrade articulated player rig (`LeftElbow`/`RightElbow`, `LeftKnee`/`RightKnee`) and cubic-interpolated `idle`/`walk` (`0.80s`)/`run` (`0.42s`) animations with smooth `0.20s` blending
+- [x] Fix washed-out white ground across all 4 scenes (`SPECULAR_DISABLED`, `NoiseTexture2D` grass variation, Reinhard tonemap, balanced `SunLight` `0.92` & color ambient)
+- [x] Build Live Mini-Map (`scripts/ui/mini_map_canvas.gd`) in Top-Right HUD + expandable `FullMapUI` (`N` key, `scenes/ui/full_map_ui.tscn`) with destination markers & quick buttons
+- [x] Reorganize non-overlapping HUD (Top-Left Quest Tracker, Top-Right Mini-Map & Clock, Bottom-Left Controls, Bottom-Center Prompt, Bottom-Right Stamina)
+- [x] Verify all Phase 4 gameplay/UI improvements via smoke tests (118/118 passing) and live Compatibility Renderer boot on Intel HD Graphics 4600
 
 ## Phase 5: Forest, Mountain & Lake Locations (Playable Foundations Built — Content Expansion Pending)
 - [~] Expand `forest.tscn` (dense/light zones, wildlife, expanded waterfall & exploration objects)

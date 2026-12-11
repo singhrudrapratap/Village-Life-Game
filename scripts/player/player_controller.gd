@@ -5,10 +5,10 @@ class_name PlayerController
 
 @export_group("Movement")
 @export var walk_speed: float = 4.0
-@export var run_speed: float = 7.2
-@export var acceleration: float = 16.0
-@export var deceleration: float = 18.0
-@export var rotation_speed: float = 12.0
+@export var run_speed: float = 7.6
+@export var acceleration: float = 14.0
+@export var deceleration: float = 15.0
+@export var rotation_speed: float = 11.0
 @export var gravity_scale: float = 1.0
 
 @export_group("Stamina")
@@ -210,13 +210,13 @@ func _update_surface() -> void:
 func _update_animation(horiz_speed: float, is_running: bool) -> void:
 	if _animator == null:
 		return
-	if horiz_speed < 0.25:
+	if horiz_speed < 0.2:
 		_animator.play_state("idle", 1.0)
-	elif is_running and horiz_speed > walk_speed * 0.85:
-		var run_scale := clampf(horiz_speed / run_speed, 0.85, 1.25)
+	elif is_running and horiz_speed > walk_speed * 0.78:
+		var run_scale := clampf(horiz_speed / run_speed, 0.95, 1.35)
 		_animator.play_state("run", run_scale)
 	else:
-		var walk_scale := clampf(horiz_speed / walk_speed, 0.75, 1.2)
+		var walk_scale := clampf(horiz_speed / walk_speed, 0.8, 1.15)
 		_animator.play_state("walk", walk_scale)
 
 

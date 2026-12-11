@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/teleport_menu_ui.gd" id="1_tmenu"]
 
 [sub_resource type="StyleBoxFlat" id="Style_TravelPanel"]
-bg_color = Color(0.09, 0.11, 0.12, 0.96)
+bg_color = Color(0.08, 0.1, 0.11, 0.96)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -13,10 +13,10 @@ corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
-content_margin_left = 24.0
-content_margin_top = 20.0
-content_margin_right = 24.0
-content_margin_bottom = 20.0
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
 
 [node name="TeleportMenuUI" type="CanvasLayer"]
 layer = 9
@@ -28,7 +28,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.03, 0.04, 0.58)
+color = Color(0.02, 0.03, 0.04, 0.62)
 
 [node name="CenterContainer" type="CenterContainer" parent="Overlay"]
 layout_mode = 1
@@ -39,13 +39,13 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Overlay/CenterContainer"]
-custom_minimum_size = Vector2(560, 400)
+custom_minimum_size = Vector2(640, 480)
 layout_mode = 2
 theme_override_styles/panel = SubResource("Style_TravelPanel")
 
 [node name="VBox" type="VBoxContainer" parent="Overlay/CenterContainer/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Overlay/CenterContainer/Panel/VBox"]
 layout_mode = 2
@@ -61,13 +61,17 @@ theme_override_font_sizes/font_size = 13
 horizontal_alignment = 1
 text = "Current Location: Oakwood Village"
 
-[node name="DestinationList" type="VBoxContainer" parent="Overlay/CenterContainer/Panel/VBox"]
+[node name="ScrollContainer" type="ScrollContainer" parent="Overlay/CenterContainer/Panel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 12
+
+[node name="DestinationList" type="VBoxContainer" parent="Overlay/CenterContainer/Panel/VBox/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
 
 [node name="CloseButton" type="Button" parent="Overlay/CenterContainer/Panel/VBox"]
-custom_minimum_size = Vector2(140, 36)
+custom_minimum_size = Vector2(140, 38)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Close (M)"

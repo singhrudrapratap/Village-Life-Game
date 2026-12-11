@@ -70,6 +70,11 @@ func _run_tests() -> void:
 		_assert(anim_player.has_animation("walk"), "Player has 'walk' animation")
 		_assert(anim_player.has_animation("run"), "Player has 'run' animation")
 		_assert(animator.get_current_state() == "idle", "Initial animation state is 'idle'")
+		var walk_len := anim_player.get_animation("walk").length
+		var run_len := anim_player.get_animation("run").length
+		_assert(run_len < walk_len * 0.7, "Run cycle (%.2fs) is visibly faster than walk (%.2fs)" % [run_len, walk_len])
+	_assert(player.get_node_or_null("VisualRoot/RigRoot/Pelvis/Torso/LeftShoulder/LeftElbow") != null, "Player rig has articulated LeftElbow joint")
+	_assert(player.get_node_or_null("VisualRoot/RigRoot/Pelvis/LeftHip/LeftKnee") != null, "Player rig has articulated LeftKnee joint")
 
 	_assert(cam_rig.use_bounds == true, "TopDownCameraRig enabled region bounds from Village")
 
@@ -390,6 +395,43 @@ func _run_tests() -> void:
 
 	if FileAccess.file_exists(TEMP_SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_SAVE_PATH))
+
+	# Return to Village before checking Village visuals & MiniMap cache
+	TeleportManager.travel_to("village", null, null, true)
+	await _step_frames(3)
+
+	# 10f. Phase 4 Visuals, Mini-Map, Full Map & Non-Overlapping HUD assertions
+	var ground_mesh := main_instance.get_node_or_null("WorldContainer/Village/Terrain/Ground/GroundMesh") as MeshInstance3D
+	_assert(ground_mesh != null, "Village GroundMesh exists")
+	if ground_mesh != null:
+		var gmat := ground_mesh.get_surface_override_material(0) as StandardMaterial3D
+		_assert(gmat != null and gmat.specular_mode == BaseMaterial3D.SPECULAR_DISABLED, "Village grass disables specular glare to prevent white ground")
+	var sun_v := main_instance.get_node_or_null("WorldContainer/Village/SunLight") as DirectionalLight3D
+	_assert(sun_v != null and sun_v.light_energy <= 1.0, "Village SunLight energy kept balanced (%.2f)" % (sun_v.light_energy if sun_v else 0.0))
+
+	var mini_map := hud.get_mini_map()
+	_assert(mini_map != null, "LiveMiniMap exists inside HUD")
+	if mini_map != null:
+		mini_map.refresh_static_cache()
+		_assert(mini_map._houses.size() == 10 and mini_map._shops.size() >= 4 and mini_map._roads.size() >= 4, "MiniMap caches houses (%d), shops (%d), and roads (%d)" % [mini_map._houses.size(), mini_map._shops.size(), mini_map._roads.size()])
+		_assert(mini_map._waystones.size() >= 1, "MiniMap caches Village Waystone travel point")
+
+	var full_map := main_instance.get_node_or_null("FullMapUI") as FullMapUI
+	_assert(full_map != null, "FullMapUI exists in Main")
+	if full_map != null:
+		full_map.open()
+		await _step_frames(1)
+		_assert(full_map.get_node("Overlay").visible == true, "FullMapUI opens cleanly")
+		full_map.close()
+		_assert(full_map.get_node("Overlay").visible == false, "FullMapUI closes cleanly")
+
+	var top_left_rect := (hud.get_node("MarginContainer/TopLeftBox") as Control).get_global_rect()
+	var top_right_rect := (hud.get_node("MarginContainer/TopRightBox") as Control).get_global_rect()
+	var bot_left_rect := (hud.get_node("BottomLeft/ControlsPanel") as Control).get_global_rect()
+	var bot_right_rect := (hud.get_node("BottomRight/StaminaPanel") as Control).get_global_rect()
+	_assert(not top_left_rect.intersects(top_right_rect), "HUD TopLeft and TopRight (MiniMap) do not overlap")
+	_assert(not top_left_rect.intersects(bot_left_rect), "HUD TopLeft QuestTracker and BottomLeft Controls do not overlap")
+	_assert(not top_right_rect.intersects(bot_right_rect), "HUD TopRight MiniMap and BottomRight Stamina do not overlap")
 
 	# 11. Pause toggle test
 	GameState.set_paused(true)

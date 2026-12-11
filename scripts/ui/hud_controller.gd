@@ -8,6 +8,10 @@ class_name HUDController
 @onready var _quest_title_label: Label = $MarginContainer/TopLeftBox/QuestTrackerPanel/QuestVBox/QuestTitleLabel
 @onready var _quest_obj_label: Label = $MarginContainer/TopLeftBox/QuestTrackerPanel/QuestVBox/QuestObjLabel
 @onready var _clock_label: Label = $MarginContainer/TopRightBox/ClockPanel/ClockLabel
+@onready var _mini_map: MiniMapCanvas = $MarginContainer/TopRightBox/MiniMapPanel/LiveMiniMap
+@onready var _map_btn: Button = $MarginContainer/TopRightBox/QuickButtons/MapBtn
+@onready var _travel_btn: Button = $MarginContainer/TopRightBox/QuickButtons/TravelBtn
+@onready var _quests_btn: Button = $MarginContainer/TopRightBox/QuickButtons/QuestsBtn
 @onready var _stamina_bar: ProgressBar = $BottomRight/StaminaPanel/StaminaVBox/StaminaBar
 @onready var _stamina_label: Label = $BottomRight/StaminaPanel/StaminaVBox/StaminaLabel
 @onready var _prompt_panel: PanelContainer = $BottomCenter/PromptPanel
@@ -36,6 +40,13 @@ func _ready() -> void:
 	QuestManager.tracked_quest_changed.connect(func(_id: String) -> void: _update_quest_tracker())
 	TimeManager.minute_changed.connect(_on_time_changed)
 	TimeManager.day_changed.connect(_on_day_changed)
+
+	if _map_btn != null:
+		_map_btn.pressed.connect(_on_map_btn_pressed)
+	if _travel_btn != null:
+		_travel_btn.pressed.connect(func() -> void: TeleportManager.open_travel_menu())
+	if _quests_btn != null:
+		_quests_btn.pressed.connect(_on_quests_btn_pressed)
 
 	_update_location_label(GameState.current_location_name)
 	_update_explored_label()
@@ -142,3 +153,19 @@ func _update_clock_label() -> void:
 			TimeManager.get_formatted_time(),
 			TimeManager.get_day_period()
 		]
+
+
+func get_mini_map() -> MiniMapCanvas:
+	return _mini_map
+
+
+func _on_map_btn_pressed() -> void:
+	var full_map := get_parent().get_node_or_null("FullMapUI")
+	if full_map != null and full_map.has_method("toggle"):
+		full_map.call("toggle")
+
+
+func _on_quests_btn_pressed() -> void:
+	var qlog := get_parent().get_node_or_null("QuestLogUI")
+	if qlog != null and qlog.has_method("toggle"):
+		qlog.call("toggle")

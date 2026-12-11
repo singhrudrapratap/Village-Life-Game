@@ -1,5 +1,30 @@
 # Development Log — Village Life: Open World
 
+## 2026-12-11 (Update 7) — Phase 4 Gameplay, Animation, Visual & Mini-Map Improvements
+
+### Implemented Improvements
+- **Articulated Player Animations (`scenes/player/player_visual_placeholder.tscn`, `scripts/player/player_animator.gd`, `scripts/player/player_controller.gd`):**
+  - Added elbow (`LeftElbow`, `RightElbow`) and knee (`LeftKnee`, `RightKnee`) joints to the male explorer rig while maintaining full compatibility with single-joint NPC rigs and future `.glb` swaps.
+  - Upgraded `idle` (`2.4s`), `walk` (`0.80s`), and `run` (`0.42s` — nearly 2x faster cadence) animations using `Animation.INTERPOLATION_CUBIC`, natural arm/elbow swing, knee drive, torso twist/forward lean, head stabilization, and `0.20s` crossfade blending.
+  - Tuned movement acceleration/deceleration (`14.0`/`15.0`) and hysteresis so keyboard (`WASD`/`Shift`) and Android virtual joystick inputs produce identical smooth transitions.
+- **Lighting & Ground Contrast Fix (`scripts/world/day_night_cycle.gd`, `scenes/world/village.tscn`, `forest.tscn`, `mountain.tscn`, `lake.tscn`):**
+  - Eliminated the washed-out white ground by setting `specular_mode = SPECULAR_DISABLED` (`metallic_specular = 0.0`) on terrain, grass, dirt, sand, and stone materials, switching to Reinhard tonemapping (`tonemap_mode = 1`, `tonemap_exposure = 0.92`), balancing `SunLight` energy (`0.24`–`0.92`), and using controlled `AMBIENT_SOURCE_COLOR` ambient (`0.24`–`0.34`).
+  - Added seamless procedural `NoiseTexture2D` grass variation in `village.tscn` and deepened dirt road, footpath, and cobble square contrast.
+- **Live Mini-Map & Expandable Full Map (`scripts/ui/mini_map_canvas.gd`, `scenes/ui/full_map_ui.tscn`, `scripts/ui/full_map_ui.gd`):**
+  - Added a 2D `LiveMiniMap` in the top-right HUD displaying live player position & facing arrow, moving NPCs, houses, shops, roads, water, Waystones, and Forest/Mountain/Lake/Village compass markers.
+  - Added `FullMapUI` (`N` key or `Map (N)` button) with full legend, NPC names, and `Open Fast Travel (M)` shortcut.
+- **Upgraded Travel Menu & Visible Village Waystone (`scripts/autoload/teleport_manager.gd`, `scenes/ui/teleport_menu_ui.tscn`, `scripts/ui/teleport_menu_ui.gd`, `scenes/world/village.tscn`):**
+  - Moved Village's `TravelWaystone` to `(4.8, 0, -6.5)` in Town Square with an elevated glowing `BeaconCrown`.
+  - Upgraded `TeleportMenuUI` (`M` key or Waystone `[E]`) with color-coded biome preview cards (`HUB TOWN`, `WOODLAND`, `ALPINE PEAKS`, `LAKESIDE`).
+- **Non-Overlapping Responsive HUD (`scenes/ui/hud.tscn`, `scripts/ui/hud_controller.gd`):**
+  - Reorganized HUD into clean non-overlapping zones (Top-Left Quest Tracker + Gold/XP, Top-Right Clock + Live Mini-Map + Map/Travel/Quests quick buttons, Bottom-Left Controls legend, Bottom-Center `[E]` Prompt, Bottom-Right Stamina bar).
+
+### Verification & Test Results
+- `Godot_v4.6.2-stable_win64_console.exe --headless --path . res://tests/smoke_test.tscn`: Passed **118/118** checks (`TEST_EXIT=0`), including articulated elbow/knee joints, `run < walk` cadence, ground specular fix, `MiniMap` caching, `FullMapUI` toggle, non-overlapping HUD bounds, bidirectional travel across all 4 locations, and cross-region save/load.
+- `Godot_v4.6.2-stable_win64_console.exe --path . --quit-after 30`: Passed (`RENDER_EXIT=0`) on `Intel(R) HD Graphics 4600` (ANGLE OpenGL ES 3.0 Compatibility Renderer) with zero errors.
+
+---
+
 ## 2026-12-11 (Update 6) — Phase 4: Teleport & Travel System
 
 ### Implemented Systems & Locations
