@@ -1,5 +1,17 @@
 # Development Log — Village Life: Open World
 
+## 2026-12-11 (Update 3) — Git Branch Sync (`origin/hermes-research` → `antigravity-dev`)
+
+### Summary
+- Connected local repository to `origin` (`https://github.com/singhrudrapratap/Village-Life-Game.git`) on branch `antigravity-dev` without modifying `main`.
+- Merged `origin/hermes-research` (`436216d`) into `antigravity-dev` via `git merge origin/hermes-research --allow-unrelated-histories` (commit `119cdb7`), adding `README.md` cleanly with zero file conflicts and preserving all existing game code, scenes, and Phase 1 commits (`c967c1b`, `21d9621`).
+- Verified all 8 Hermes files (`HANDOFF.md`, `TASKS.md`, and `research/*.md`) are present and intact.
+- Re-ran post-merge verification in Godot 4.6.2:
+  - `res://tests/smoke_test.tscn`: **41/41** checks passed (`TEST_EXIT=0`).
+  - Live Compatibility Renderer startup (`--quit-after 20` on `Intel(R) HD Graphics 4600`): passed (`RENDER_EXIT=0`).
+
+---
+
 ## 2026-12-11 (Update 2) — Hermes Research Integration & Phase 1 Completion
 
 ### Research & Asset Audit
